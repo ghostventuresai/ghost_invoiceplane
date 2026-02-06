@@ -240,6 +240,12 @@ class Oidc
      */
     public function findOrCreateUser($claims)
     {
+        // OIDC subject is required - reject if missing or empty
+        if (empty($claims['sub'])) {
+            log_message('error', 'OIDC: Cannot process user without sub claim');
+            return null;
+        }
+
         $this->CI->load->model('users/mdl_users');
 
         // First, try to find by OIDC subject (most reliable)
@@ -337,7 +343,9 @@ class Oidc
 
         $name = trim($claims['name'] ?? '');
         if (empty($name)) {
-            $name = $claims['preferred_username'] ?? $claims['email'];
+            // Check preferred_username is non-empty before using it
+            $preferredUsername = trim($claims['preferred_username'] ?? '');
+            $name = ! empty($preferredUsername) ? $preferredUsername : $claims['email'];
         }
 
         $data = [

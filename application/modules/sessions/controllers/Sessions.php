@@ -16,12 +16,6 @@ if ( ! defined('BASEPATH')) {
 #[AllowDynamicProperties]
 class Sessions extends Base_Controller
 {
-    public function __construct()
-    {
-        parent::__construct();
-        $this->load->library('oidc');
-    }
-
     public function index()
     {
         redirect('sessions/login');
@@ -29,6 +23,9 @@ class Sessions extends Base_Controller
 
     public function login()
     {
+        // Load OIDC library only where needed (not for logout, passwordreset, etc.)
+        $this->load->library('oidc');
+
         // Auto-redirect to OIDC if enabled, configured, and local login is disabled
         // Only redirect if not returning from a failed OIDC attempt (prevents infinite loop)
         $oidc_enabled = $this->oidc->isEnabled();
@@ -109,6 +106,8 @@ class Sessions extends Base_Controller
      */
     public function oidc_login()
     {
+        $this->load->library('oidc');
+
         if ( ! $this->oidc->isEnabled()) {
             $this->session->set_flashdata('alert_error', trans('oidc_error_not_configured'));
             redirect('sessions/login');
@@ -132,6 +131,8 @@ class Sessions extends Base_Controller
      */
     public function oidc_callback()
     {
+        $this->load->library('oidc');
+
         if ( ! $this->oidc->isEnabled()) {
             $this->session->set_flashdata('alert_error', trans('oidc_error_not_configured'));
             redirect('sessions/login');
@@ -141,8 +142,9 @@ class Sessions extends Base_Controller
             // Handle the callback and get user claims
             $claims = $this->oidc->handleCallback();
 
-            if (empty($claims['email']) && empty($claims['sub'])) {
-                log_message('error', 'OIDC callback: No email or sub claim received');
+            // OIDC subject (sub) is required - without it we cannot identify the user
+            if (empty($claims['sub'])) {
+                log_message('error', 'OIDC callback: Missing required sub claim');
                 $this->session->set_flashdata('alert_error', trans('oidc_error_auth_failed'));
                 redirect('sessions/login');
             }
