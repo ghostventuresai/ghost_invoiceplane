@@ -453,16 +453,23 @@ InvoicePlane Settings
                     setTimeout(function () {
                         $button.text('<?php _trans('oidc_copy_example'); ?>');
                     }, 1500);
+                }).catch(function () {
+                    // Fallback if clipboard API fails (e.g., permissions denied)
+                    fallbackCopy(code, $button);
                 });
             } else {
+                fallbackCopy(code, $button);
+            }
+
+            function fallbackCopy(text, $btn) {
                 var $temp = $('<textarea>');
                 $('body').append($temp);
-                $temp.val(code).select();
+                $temp.val(text).select();
                 document.execCommand('copy');
                 $temp.remove();
-                $button.text('<?php _trans('oidc_copied'); ?>');
+                $btn.text('<?php _trans('oidc_copied'); ?>');
                 setTimeout(function () {
-                    $button.text('<?php _trans('oidc_copy_example'); ?>');
+                    $btn.text('<?php _trans('oidc_copy_example'); ?>');
                 }, 1500);
             }
         });

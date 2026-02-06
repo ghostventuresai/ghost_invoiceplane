@@ -45,7 +45,12 @@ class Oidc
     private function loadSettings()
     {
         // Check environment variables first, then fall back to database settings
-        $this->enabled = env_bool('OIDC_ENABLED', false) || get_setting('oidc_enabled') == '1';
+        // Environment takes precedence - if OIDC_ENABLED is set, use it; otherwise check database
+        if (env('OIDC_ENABLED') !== null) {
+            $this->enabled = env_bool('OIDC_ENABLED', 'false');
+        } else {
+            $this->enabled = get_setting('oidc_enabled') == '1';
+        }
 
         $this->providerUrl = env('OIDC_PROVIDER_URL') ?: get_setting('oidc_provider_url');
         $this->clientId = env('OIDC_CLIENT_ID') ?: get_setting('oidc_client_id');
@@ -199,11 +204,22 @@ class Oidc
         // Get user info
         $userInfo = $oidc->requestUserInfo();
 
+        // Build name from available claims
+        $name = null;
+        if ( ! empty($userInfo->name)) {
+            $name = trim($userInfo->name);
+        }
+        if (empty($name)) {
+            $givenName = isset($userInfo->given_name) ? trim($userInfo->given_name) : '';
+            $familyName = isset($userInfo->family_name) ? trim($userInfo->family_name) : '';
+            $name = trim($givenName . ' ' . $familyName);
+        }
+
         return [
             'sub' => $oidc->getVerifiedClaims('sub'),
             'email' => $userInfo->email ?? null,
             'email_verified' => $userInfo->email_verified ?? null,
-            'name' => $userInfo->name ?? ($userInfo->given_name ?? '') . ' ' . ($userInfo->family_name ?? ''),
+            'name' => $name ?: null,
             'given_name' => $userInfo->given_name ?? null,
             'family_name' => $userInfo->family_name ?? null,
             'preferred_username' => $userInfo->preferred_username ?? null,
@@ -298,10 +314,18 @@ class Oidc
      * Create a new user from OIDC claims
      *
      * @param array $claims
-     * @return object The created user
+     * @return object|null The created user or null on failure
      */
     private function createUserFromClaims($claims)
     {
+        // Double-check for existing user to prevent race condition duplicates
+        $existingUser = $this->findUserByEmail($claims['email']);
+        if ($existingUser) {
+            // Link existing user to OIDC and return
+            $this->linkUserToOidc($existingUser->user_id, $claims['sub']);
+            return $existingUser;
+        }
+
         $name = trim($claims['name'] ?? '');
         if (empty($name)) {
             $name = $claims['preferred_username'] ?? $claims['email'];
@@ -321,8 +345,17 @@ class Oidc
             'user_date_modified' => date('Y-m-d H:i:s'),
         ];
 
-        $this->CI->db->insert('ip_users', $data);
+        $inserted = $this->CI->db->insert('ip_users', $data);
+        if ( ! $inserted) {
+            log_message('error', 'OIDC: Failed to insert user with email: ' . $claims['email']);
+            return null;
+        }
+
         $userId = $this->CI->db->insert_id();
+        if ( ! $userId) {
+            log_message('error', 'OIDC: Insert succeeded but no insert_id returned for email: ' . $claims['email']);
+            return null;
+        }
 
         return $this->CI->db
             ->where('user_id', $userId)
