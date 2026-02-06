@@ -16,6 +16,12 @@ if ( ! defined('BASEPATH')) {
 #[AllowDynamicProperties]
 class Sessions extends Base_Controller
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->load->library('oidc');
+    }
+
     public function index()
     {
         redirect('sessions/login');
@@ -25,7 +31,6 @@ class Sessions extends Base_Controller
     {
         // Auto-redirect to OIDC if enabled, configured, and local login is disabled
         // Only redirect if not returning from a failed OIDC attempt (prevents infinite loop)
-        $this->load->library('oidc');
         $oidc_enabled = $this->oidc->isEnabled();
         $oidc_allow_local = $this->oidc->isLocalLoginAllowed();
 
@@ -35,6 +40,9 @@ class Sessions extends Base_Controller
 
         $view_data = [
             'login_logo' => get_setting('login_logo'),
+            'oidc_enabled' => $oidc_enabled,
+            'oidc_allow_local' => $oidc_allow_local,
+            'oidc_button_text' => $this->oidc->getButtonText(),
         ];
 
         if ($this->input->post('btn_login')) {
@@ -101,8 +109,6 @@ class Sessions extends Base_Controller
      */
     public function oidc_login()
     {
-        $this->load->library('oidc');
-
         if ( ! $this->oidc->isEnabled()) {
             $this->session->set_flashdata('alert_error', trans('oidc_error_not_configured'));
             redirect('sessions/login');
@@ -126,8 +132,6 @@ class Sessions extends Base_Controller
      */
     public function oidc_callback()
     {
-        $this->load->library('oidc');
-
         if ( ! $this->oidc->isEnabled()) {
             $this->session->set_flashdata('alert_error', trans('oidc_error_not_configured'));
             redirect('sessions/login');
