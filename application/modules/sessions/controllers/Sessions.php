@@ -24,11 +24,12 @@ class Sessions extends Base_Controller
     public function login()
     {
         // Auto-redirect to OIDC if enabled, configured, and local login is disabled
+        // Only redirect if not returning from a failed OIDC attempt (prevents infinite loop)
         $this->load->library('oidc');
         $oidc_enabled = $this->oidc->isEnabled();
         $oidc_allow_local = $this->oidc->isLocalLoginAllowed();
 
-        if ($oidc_enabled && ! $oidc_allow_local) {
+        if ($oidc_enabled && ! $oidc_allow_local && ! $this->session->flashdata('alert_error')) {
             redirect('sessions/oidc_login');
         }
 
@@ -146,7 +147,7 @@ class Sessions extends Base_Controller
             $user = $this->oidc->findOrCreateUser($claims);
 
             if ( ! $user) {
-                log_message('info', 'OIDC callback: User not found and auto-create disabled for: ' . ($claims['email'] ?? $claims['sub']));
+                log_message('debug', 'OIDC callback: User not found and auto-create disabled');
                 $this->session->set_flashdata('alert_error', trans('oidc_error_user_not_found'));
                 redirect('sessions/login');
             }

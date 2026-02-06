@@ -324,13 +324,8 @@ class Mdl_Users extends Response_Model
             'user_rcc' => [
                 'field' => 'user_rcc',
             ],
-            // OIDC
-            'user_auth_provider' => [
-                'field' => 'user_auth_provider',
-            ],
-            'user_oidc_sub' => [
-                'field' => 'user_oidc_sub',
-            ],
+            // Note: user_auth_provider and user_oidc_sub are intentionally excluded
+            // to prevent mass assignment vulnerabilities - these are set only by OIDC library
         ];
     }
 
