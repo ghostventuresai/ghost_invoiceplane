@@ -229,6 +229,12 @@ class Oidc
     /**
      * Find or create a user based on OIDC claims
      *
+     * SECURITY NOTE: This method links existing local accounts to OIDC identities
+     * based on email address matching. This trusts the configured IdP to honestly
+     * report email addresses and email_verified status. Ensure the IdP is fully
+     * trusted before enabling OIDC, as a compromised or misconfigured IdP could
+     * potentially claim any email and take over the corresponding local account.
+     *
      * @param array $claims User claims from OIDC provider
      * @return object|null User object or null if not found and auto-create is disabled
      */
@@ -243,7 +249,8 @@ class Oidc
             return $user;
         }
 
-        // Try to find by email
+        // Try to find by email - links existing account to OIDC identity
+        // This trusts the IdP's email_verified claim (see security note above)
         if ( ! empty($claims['email'])) {
             // Check email verification - properly normalize to boolean
             // Handles true, 1, "true", "1" as verified; false, 0, "false", "0", null as unverified

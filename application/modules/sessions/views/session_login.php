@@ -50,12 +50,7 @@ if ($login_logo) {
         <div class="row"><?php $this->layout->load_view('layout/alerts'); ?></div>
 
 <?php
-// Check if OIDC is enabled
-$this->load->library('oidc');
-$oidc_enabled = $this->oidc->isEnabled();
-$oidc_allow_local = $this->oidc->isLocalLoginAllowed();
-$oidc_button_text = $this->oidc->getButtonText();
-
+// OIDC settings are passed from the controller
 // Show SSO button if OIDC is enabled
 if ($oidc_enabled): ?>
         <a href="<?php echo site_url('sessions/oidc_login'); ?>" class="btn btn-primary btn-block btn-lg">
