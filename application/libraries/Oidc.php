@@ -245,7 +245,9 @@ class Oidc
 
         // Try to find by email
         if ( ! empty($claims['email'])) {
-            if ($this->requireEmailVerified && empty($claims['email_verified'])) {
+            // Check email verification - properly normalize to boolean
+            // Handles true, 1, "true", "1" as verified; false, 0, "false", "0", null as unverified
+            if ($this->requireEmailVerified && ! $this->isEmailVerified($claims['email_verified'] ?? null)) {
                 return null;
             }
 
@@ -364,12 +366,32 @@ class Oidc
     }
 
     /**
+     * Check if the email_verified claim indicates a verified email
+     * Properly normalizes various representations to boolean
+     *
+     * @param mixed $emailVerified The email_verified claim value
+     * @return bool
+     */
+    private function isEmailVerified($emailVerified)
+    {
+        if ($emailVerified === null) {
+            return false;
+        }
+
+        // Use filter_var to properly handle true, "true", 1, "1", etc.
+        return filter_var($emailVerified, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === true;
+    }
+
+    /**
      * Set session data for an authenticated user
      *
      * @param object $user User object from database
      */
     public function setUserSession($user)
     {
+        // Regenerate session ID to prevent session fixation attacks
+        $this->CI->session->sess_regenerate(true);
+
         $sessionData = [
             'user_type' => $user->user_type,
             'user_id' => $user->user_id,
