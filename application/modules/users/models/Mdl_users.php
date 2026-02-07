@@ -150,12 +150,6 @@ class Mdl_Users extends Response_Model
             'user_rcc' => [
                 'field' => 'user_rcc',
             ],
-            'user_auth_provider' => [
-                'field' => 'user_auth_provider',
-            ],
-            'user_oidc_sub' => [
-                'field' => 'user_oidc_sub',
-            ],
         ];
     }
 
