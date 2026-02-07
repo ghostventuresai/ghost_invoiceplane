@@ -21,5 +21,4 @@ adminer.php
 npm-debug.log
 yarn-error.log
 .temp
-/stan.txt
-/phpunit.txt
+composer.phar
