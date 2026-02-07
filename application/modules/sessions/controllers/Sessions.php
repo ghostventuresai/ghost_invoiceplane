@@ -23,8 +23,23 @@ class Sessions extends Base_Controller
 
     public function login()
     {
+        // Load OIDC library only where needed (not for logout, passwordreset, etc.)
+        $this->load->library('oidc');
+
+        // Auto-redirect to OIDC if enabled, configured, and local login is disabled
+        // Only redirect if not returning from a failed OIDC attempt (prevents infinite loop)
+        $oidc_enabled = $this->oidc->isEnabled();
+        $oidc_allow_local = $this->oidc->isLocalLoginAllowed();
+
+        if ($oidc_enabled && ! $oidc_allow_local && ! $this->session->flashdata('alert_error')) {
+            redirect('sessions/oidc_login');
+        }
+
         $view_data = [
             'login_logo' => get_setting('login_logo'),
+            'oidc_enabled' => $oidc_enabled,
+            'oidc_allow_local' => $oidc_allow_local,
+            'oidc_button_text' => $this->oidc->getButtonText(),
         ];
 
         if ($this->input->post('btn_login')) {
@@ -83,6 +98,90 @@ class Sessions extends Base_Controller
         $this->session->sess_destroy();
 
         redirect('sessions/login');
+    }
+
+    /**
+     * Initiate OIDC SSO login flow
+     * Redirects the user to the identity provider
+     */
+    public function oidc_login()
+    {
+        $this->load->library('oidc');
+
+        if ( ! $this->oidc->isEnabled()) {
+            $this->session->set_flashdata('alert_error', trans('oidc_error_not_configured'));
+            redirect('sessions/login');
+        }
+
+        try {
+            $this->oidc->authenticate();
+        } catch (Exception $e) {
+            log_message('error', 'OIDC authentication error: ' . $e->getMessage());
+            if (IP_DEBUG) {
+                $this->session->set_flashdata('alert_error', 'OIDC Error: ' . $e->getMessage());
+            } else {
+                $this->session->set_flashdata('alert_error', trans('oidc_error_auth_failed'));
+            }
+            redirect('sessions/login');
+        }
+    }
+
+    /**
+     * Handle the OIDC callback from the identity provider
+     */
+    public function oidc_callback()
+    {
+        $this->load->library('oidc');
+
+        if ( ! $this->oidc->isEnabled()) {
+            $this->session->set_flashdata('alert_error', trans('oidc_error_not_configured'));
+            redirect('sessions/login');
+        }
+
+        try {
+            // Handle the callback and get user claims
+            $claims = $this->oidc->handleCallback();
+
+            // OIDC subject (sub) is required - without it we cannot identify the user
+            if (empty($claims['sub'])) {
+                log_message('error', 'OIDC callback: Missing required sub claim');
+                $this->session->set_flashdata('alert_error', trans('oidc_error_auth_failed'));
+                redirect('sessions/login');
+            }
+
+            // Find or create the user
+            $user = $this->oidc->findOrCreateUser($claims);
+
+            if ( ! $user) {
+                log_message('debug', 'OIDC callback: User not found and auto-create disabled');
+                $this->session->set_flashdata('alert_error', trans('oidc_error_user_not_found'));
+                redirect('sessions/login');
+            }
+
+            // Check if user is active
+            if ($user->user_active == 0) {
+                $this->session->set_flashdata('alert_error', trans('oidc_error_user_inactive'));
+                redirect('sessions/login');
+            }
+
+            // Set session data
+            $this->oidc->setUserSession($user);
+
+            // Redirect based on user type
+            if ($user->user_type == 1) {
+                redirect('dashboard');
+            } else {
+                redirect('guest');
+            }
+        } catch (Exception $e) {
+            log_message('error', 'OIDC callback error: ' . $e->getMessage());
+            if (IP_DEBUG) {
+                $this->session->set_flashdata('alert_error', 'OIDC Callback Error: ' . $e->getMessage());
+            } else {
+                $this->session->set_flashdata('alert_error', trans('oidc_error_auth_failed'));
+            }
+            redirect('sessions/login');
+        }
     }
 
     /**
