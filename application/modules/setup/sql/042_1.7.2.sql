@@ -4,5 +4,5 @@ ALTER TABLE `ip_users`
     ADD COLUMN `user_auth_provider` VARCHAR(20) NOT NULL DEFAULT 'local' AFTER `user_psalt`,
     ADD COLUMN `user_oidc_sub` VARCHAR(255) NULL AFTER `user_auth_provider`;
 
-# Add index for OIDC subject lookup
-ALTER TABLE `ip_users` ADD INDEX `idx_user_oidc_sub` (`user_oidc_sub`);
+# Add unique index for OIDC subject lookup
+ALTER TABLE `ip_users` ADD UNIQUE INDEX `idx_user_oidc_sub` (`user_oidc_sub`);
