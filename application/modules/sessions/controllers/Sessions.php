@@ -543,28 +543,11 @@ class Sessions extends Base_Controller
             return 'sessions/passwordreset';
         }
 
-        // Treat root-relative referers (starting with "/") as safe
-        if (str_starts_with($referer, '/')) {
-            return $referer;
-        }
-
-        // Parse and compare URL components for same-origin check
+        // Get base URL
         $base_url = base_url();
-        $base_parts = parse_url($base_url);
-        $referer_parts = parse_url($referer);
-        
-        // Check if scheme, host, and port match (normalize default ports)
-        $base_scheme = $base_parts['scheme'] ?? 'http';
-        $base_host = $base_parts['host'] ?? '';
-        $base_port = $base_parts['port'] ?? ($base_scheme === 'https' ? 443 : 80);
-        
-        $referer_scheme = $referer_parts['scheme'] ?? '';
-        $referer_host = $referer_parts['host'] ?? '';
-        $referer_port = $referer_parts['port'] ?? ($referer_scheme === 'https' ? 443 : 80);
-        
-        if ($base_scheme === $referer_scheme && 
-            $base_host === $referer_host && 
-            $base_port === $referer_port) {
+
+        // Check if referer starts with base URL (same domain)
+        if (str_starts_with($referer, $base_url)) {
             return $referer;
         }
 

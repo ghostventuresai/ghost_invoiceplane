@@ -68,7 +68,7 @@ jobs:
           echo "exit_code=$PINT_EXIT_CODE" >> $GITHUB_OUTPUT
           
           # Check if there were parse errors
-          if grep -q "Parse error" pint_output.log || grep -q "!" pint_output.log; then
+          if [[ $PINT_EXIT_CODE -ne 0 ]] || grep -qE "Parse error|Error: Failed to parse" pint_output.log; then
             echo "parse_errors=true" >> $GITHUB_OUTPUT
             echo "WARNING: Parse errors detected in one or more files"
           else
@@ -91,10 +91,7 @@ jobs:
           fi
 
       - name: Commit and Push Changes
-        if: |
-          steps.verify_diff.outputs.has_changes == 'true' &&
-          (github.event_name != 'pull_request' || 
-           github.event.pull_request.head.repo.full_name == github.repository)
+        if: steps.verify_diff.outputs.has_changes == 'true'
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"

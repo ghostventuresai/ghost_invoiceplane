@@ -248,9 +248,9 @@ function check_mail_errors(array $errors = [], $redirect = ''): void
         // Use provided redirect, or validate HTTP_REFERER against base_url
         if (empty($redirect)) {
             $referer  = $_SERVER['HTTP_REFERER'] ?? '';
-            
-            // Treat root-relative referers (starting with "/") as safe
-            if ( ! empty($referer) && str_starts_with($referer, '/')) {
+            $base_url = base_url();
+            // Only use referer if it's from same domain
+            if ( ! empty($referer) && str_starts_with($referer, $base_url)) {
                 $redirect = $referer;
             } else {
                 // Parse and compare URL components for same-origin check
