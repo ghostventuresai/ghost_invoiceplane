@@ -40,6 +40,11 @@ class Mollie extends Base_Controller
         if ( ! $invoice) {
             $this->session->set_flashdata('alert_error', trans('invoice_not_found'));
             redirect(site_url('guest/view/invoices'));
+        $invoice = $this->mdl_invoices->where('ip_invoices.invoice_url_key', $invoice_url_key)->get()->row();
+
+        if (!$invoice) {
+            $this->session->set_flashdata('alert_error', lang('invoice_not_found'));
+            redirect(site_url('guest/view/invoice/' . $invoice_url_key));
         }
 
         // Check if the invoice is payable
