@@ -213,13 +213,13 @@ class Mollie extends Base_Controller
                     'merchant_response_date'       => date('Y-m-d'),
                     'merchant_response_driver'     => 'mollie',
                     'merchant_response'            => 'Callback error: ' . $e->getMessage(),
-                    'merchant_response_reference'  => isset($transaction_ref) ? $transaction_ref : 'none',
+                    'merchant_response_reference'  => $transaction_ref ?? 'none',
                 ]);
             }
 
             // Provide more specific error message based on exception type
             $error_message = trans('online_payment_error');
-            if ($e instanceof InvalidArgumentException || strpos($e->getMessage(), 'not found') !== false) {
+            if ($e instanceof InvalidArgumentException || str_contains($e->getMessage(), 'not found')) {
                 $error_message .= ' ' . trans('please_try_again');
             }
             $this->session->set_flashdata('alert_error', $error_message);

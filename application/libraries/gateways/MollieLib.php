@@ -61,14 +61,13 @@ class MollieLib
                     'redirect_url' => $response->getRedirectUrl(),
                     'reference'    => $response->getTransactionReference(),
                 ];
-            } else {
+            }
                 log_message('error', 'Mollie library payment creation failed: ' . $response->getMessage());
 
                 return [
                     'status'  => false,
                     'message' => $response->getMessage(),
                 ];
-            }
         } catch (InvalidRequestException $e) {
             log_message('error', 'Mollie library payment creation - invalid request: ' . $e->getMessage());
 
