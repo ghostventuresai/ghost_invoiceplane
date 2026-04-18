@@ -78,43 +78,43 @@ table.item-table {
 
 <div id="client">
 	<div id="sichtfenster-absender">
-		<?php 
-		   echo htmlsc($invoice->user_name) . ' - ' . htmlsc($invoice->user_address_1) . ' - ' . htmlsc($invoice->user_zip) . ' ' . htmlsc($invoice->user_city); 
-		?>
+		<?php
+           echo htmlsc($invoice->user_name) . ' - ' . htmlsc($invoice->user_address_1) . ' - ' . htmlsc($invoice->user_zip) . ' ' . htmlsc($invoice->user_city);
+        ?>
 		<hr />
 	</div>
 	<div>
 		<b><?php _htmlsc(format_client($invoice)); ?></b>
 	</div>
-	<?php 
-	if ($invoice->client_address_1) {
-		echo '<div>' . htmlsc($invoice->client_address_1) . '</div>';
-	}
-	if ($invoice->client_address_2) {
-		echo '<div>' . htmlsc($invoice->client_address_2) . '</div>';
-	}
-	if ($invoice->client_city || $invoice->client_state || $invoice->client_zip) {
-		echo '<div>';
+	<?php
+    if ($invoice->client_address_1) {
+        echo '<div>' . htmlsc($invoice->client_address_1) . '</div>';
+    }
+    if ($invoice->client_address_2) {
+        echo '<div>' . htmlsc($invoice->client_address_2) . '</div>';
+    }
+    if ($invoice->client_city || $invoice->client_state || $invoice->client_zip) {
+        echo '<div>';
         if ($invoice->client_zip) {
-			echo htmlsc($invoice->client_zip) . ' ';
-		}
-		if ($invoice->client_city) {
-			echo htmlsc($invoice->client_city) . ' ';
-		}
-		if ($invoice->client_state) {
-			echo htmlsc($invoice->client_state);
-		}
-		echo '</div>';
-	}
-	if ($invoice->client_country) {
-		echo '<div>' . get_country_name(trans('cldr'), $invoice->client_country) . '</div>';
-	}
+            echo htmlsc($invoice->client_zip) . ' ';
+        }
+        if ($invoice->client_city) {
+            echo htmlsc($invoice->client_city) . ' ';
+        }
+        if ($invoice->client_state) {
+            echo htmlsc($invoice->client_state);
+        }
+        echo '</div>';
+    }
+    if ($invoice->client_country) {
+        echo '<div>' . get_country_name(trans('cldr'), $invoice->client_country) . '</div>';
+    }
 
-	echo '<br/>';
+    echo '<br/>';
 
-	if ($invoice->client_phone) {
-		echo '<div>' . trans('phone_abbr') . ': ' . htmlsc($invoice->client_phone) . '</div>';
-	} ?>
+    if ($invoice->client_phone) {
+        echo '<div>' . trans('phone_abbr') . ': ' . htmlsc($invoice->client_phone) . '</div>';
+    } ?>
 </div>
 
 <header class="clearfix">
@@ -149,7 +149,7 @@ table.item-table {
         if ($invoice->user_country) {
             echo '<div>' . get_country_name(trans('cldr'), $invoice->user_country) . '</div>';
         }
-		if ($invoice->user_vat_id) {
+        if ($invoice->user_vat_id) {
             echo '<div>' . trans('vat_id_short') . ': ' . $invoice->user_vat_id . '</div>';
         }
         if ($invoice->user_tax_code) {
@@ -213,26 +213,29 @@ table.item-table {
         <tbody>
 
         <?php
-        $taxarray2 = array();
+        $taxarray2   = [];
         $linecounter = 0;
         foreach ($items as $item) { ?>
         <?php
                       // load all tax_rates/mdl_tax_rates and calc subtotal per rate
                       //$this->load->model('tax_rates/mdl_tax_rates');
-                      //$taxarray1 = $this->mdl_tax_rates->where('tax_rate_id', $item->item_tax_rate_id)->get()->row();                                 
+                      //$taxarray1 = $this->mdl_tax_rates->where('tax_rate_id', $item->item_tax_rate_id)->get()->row();
                       //$taxarray2[$item->item_tax_rate_id]->taxcode = $taxarray1->tax_rate_code;
-                      if (!isset($taxarray2[$item->item_tax_rate_id]))
-                            $taxarray2[$item->item_tax_rate_id]=array();
+                      if ( ! isset($taxarray2[$item->item_tax_rate_id])) {
+                            $taxarray2[$item->item_tax_rate_id] = [];
+                      }
                       $taxarray2[$item->item_tax_rate_id]['taxdescr'] = $item->item_tax_rate_name;
-                      $taxarray2[$item->item_tax_rate_id]['taxperc'] = $item->item_tax_rate_percent;
-                      if (isset($taxarray2[$item->item_tax_rate_id]['netamount']))
+                      $taxarray2[$item->item_tax_rate_id]['taxperc']  = $item->item_tax_rate_percent;
+                      if (isset($taxarray2[$item->item_tax_rate_id]['netamount'])) {
                             $taxarray2[$item->item_tax_rate_id]['netamount'] += ($item->item_subtotal - $item->item_discount);
-                      else
-                            $taxarray2[$item->item_tax_rate_id]['netamount'] = ($item->item_subtotal - $item->item_discount);
-                      if (isset($taxarray2[$item->item_tax_rate_id]['taxamount'])) 
+                      } else {
+                      $taxarray2[$item->item_tax_rate_id]['netamount'] = ($item->item_subtotal - $item->item_discount);
+                      }
+                      if (isset($taxarray2[$item->item_tax_rate_id]['taxamount'])) {
                             $taxarray2[$item->item_tax_rate_id]['taxamount'] += $item->item_tax_total;
-                      else
-                            $taxarray2[$item->item_tax_rate_id]['taxamount'] = $item->item_tax_total;
+                      } else {
+                      $taxarray2[$item->item_tax_rate_id]['taxamount'] = $item->item_tax_total;
+                      }
                 ?>
             <tr>
                 <td><?php _htmlsc($item->item_name); ?></td>
@@ -266,7 +269,7 @@ table.item-table {
 					<?php endif; ?>
 				<?php endif; ?>
                 <td class="text-right">
-				<?php if ($item->item_subtotal> 0) : ?>
+				<?php if ($item->item_subtotal > 0) : ?>
                     <?php echo format_currency($item->item_subtotal); ?>
 				<?php endif; ?>
                 </td>
@@ -279,27 +282,28 @@ table.item-table {
 
         <tr>
             <td class="text-right"></td>
-            <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right">
+            <td <?php echo $show_item_discounts ? 'colspan="5"' : 'colspan="4"'; ?> class="text-right">
                 <?php _trans('subtotal'); ?>
             </td>
             <td class="text-right"><?php echo format_currency($invoice->invoice_item_subtotal); ?></td>
         </tr>
        
         <?php if ($invoice->invoice_item_tax_total > 0) {
-			foreach($taxarray2 as $key => $value ) :
-				if ($value['taxamount'] != 0 && !empty($value['taxamount'])) :?>
+            foreach ($taxarray2 as $key => $value) :
+                if ($value['taxamount'] != 0 && ! empty($value['taxamount'])) :?>
             <tr>
-                <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right"></td>
-                <td class="text-right"><?php echo 'USt.('. format_amount($value['taxperc']).'%)'; ?></>
+                <td <?php echo $show_item_discounts ? 'colspan="5"' : 'colspan="4"'; ?> class="text-right"></td>
+                <td class="text-right"><?php echo 'USt.(' . format_amount($value['taxperc']) . '%)'; ?></>
                 </td>
                 <td class="text-right"><?php echo format_currency($value['taxamount']); ?></td>
             </tr>
 		<?php endif;
-		endforeach;	}	?>
+        endforeach;
+        }	?>
 
         <?php foreach ($invoice_tax_rates as $invoice_tax_rate) : ?>
             <tr>
-                <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right">
+                <td <?php echo $show_item_discounts ? 'colspan="5"' : 'colspan="4"'; ?> class="text-right">
                     <?php echo htmlsc($invoice_tax_rate->invoice_tax_rate_name) . ' (' . format_amount($invoice_tax_rate->invoice_tax_rate_percent) . '%)'; ?>
                 </td>
                 <td class="text-right">
@@ -311,7 +315,7 @@ table.item-table {
         <?php if ($invoice->invoice_discount_percent != '0.00') : ?>
             <tr>
                 <td class="text-right"></td>
-                <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right">
+                <td <?php echo $show_item_discounts ? 'colspan="5"' : 'colspan="4"'; ?> class="text-right">
                     <?php _trans('discount'); ?>
                 </td>
                 <td class="text-right">
@@ -322,7 +326,7 @@ table.item-table {
         <?php if ($invoice->invoice_discount_amount != '0.00') : ?>
             <tr>
                 <td class="text-right"></td>
-                <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right">
+                <td <?php echo $show_item_discounts ? 'colspan="5"' : 'colspan="4"'; ?> class="text-right">
                     <?php _trans('discount'); ?>
                 </td>
                 <td class="text-right">
@@ -333,7 +337,7 @@ table.item-table {
 
         <!--<tr>
             <td class="text-right"></td>
-            <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right">
+            <td <?php echo $show_item_discounts ? 'colspan="5"' : 'colspan="4"'; ?> class="text-right">
                 <b><?php _trans('total'); ?></b>
             </td>
             <td class="text-right">
@@ -342,7 +346,7 @@ table.item-table {
         </tr>
         <tr>
             <td class="text-right"></td>
-            <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right">
+            <td <?php echo $show_item_discounts ? 'colspan="5"' : 'colspan="4"'; ?> class="text-right">
                 <?php _trans('paid'); ?>
             </td>
             <td class="text-right">
@@ -351,7 +355,7 @@ table.item-table {
         </tr>
         <tr>
             <td class="text-right"></td>
-            <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right">
+            <td <?php echo $show_item_discounts ? 'colspan="5"' : 'colspan="4"'; ?> class="text-right">
                 <b><?php _trans('balance'); ?></b>
             </td>
             <td class="text-right">
