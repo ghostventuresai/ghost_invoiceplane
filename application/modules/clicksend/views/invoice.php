@@ -60,7 +60,7 @@
         <div class="row">
             <div class="col-xs-12 col-md-8 col-md-offset-2">
 
-                <?php $this->layout->load_view('layout/alerts');?>
+                <?php $this->layout->load_view('layout/alerts'); ?>
 
                 <div class="form-group">
                     <label for="address_name"><?php _trans('client_name'); ?></label>

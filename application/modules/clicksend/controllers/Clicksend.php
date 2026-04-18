@@ -1,5 +1,8 @@
 <?php
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if ( ! defined('BASEPATH')) {
+exit('No direct script access allowed');
+}
 
 /*
  * InvoicePlane - Clicksend Module
@@ -11,11 +14,12 @@ if (!defined('BASEPATH')) exit('No direct script access allowed');
  */
 
 /**
- * Class Clicksend
+ * Class Clicksend.
  */
 class Clicksend extends Admin_Controller
 {
     private $clicksend_configured;
+
     private $clicksend_auth;
 
     /**
@@ -40,7 +44,7 @@ class Clicksend extends Admin_Controller
      */
     public function invoice($invoice_id)
     {
-        if (!$this->clicksend_configured) {
+        if ( ! $this->clicksend_configured) {
             return;
         }
 
@@ -53,7 +57,7 @@ class Clicksend extends Admin_Controller
 
         // Get all custom fields
         $this->load->model('custom_fields/mdl_custom_fields');
-        $custom_fields = array();
+        $custom_fields = [];
         foreach (array_keys($this->mdl_custom_fields->custom_tables()) as $table) {
             $custom_fields[$table] = $this->mdl_custom_fields->by_table($table)->get()->result();
         }
@@ -72,7 +76,7 @@ class Clicksend extends Admin_Controller
      */
     public function quote($quote_id)
     {
-        if (!$this->clicksend_configured) {
+        if ( ! $this->clicksend_configured) {
             return;
         }
 
@@ -92,7 +96,7 @@ class Clicksend extends Admin_Controller
 
         // Get all custom fields
         $this->load->model('custom_fields/mdl_custom_fields');
-        $custom_fields = array();
+        $custom_fields = [];
         foreach (array_keys($this->mdl_custom_fields->custom_tables()) as $table) {
             $custom_fields[$table] = $this->mdl_custom_fields->by_table($table)->get()->result();
         }
@@ -105,7 +109,6 @@ class Clicksend extends Admin_Controller
         $this->layout->set('pdf_templates', $this->mdl_templates->get_quote_templates());
         $this->layout->buffer('content', 'clicksend/quote');
         $this->layout->render();
-
     }
 
     /**
@@ -117,25 +120,25 @@ class Clicksend extends Admin_Controller
             redirect('invoices/view/' . $invoice_id);
         }
 
-        if (!$this->clicksend_configured) {
+        if ( ! $this->clicksend_configured) {
             return;
         }
-        if (!$this->clicksend_auth) {
+        if ( ! $this->clicksend_auth) {
             $this->clicksend_auth = clicksend_getAuth();
         }
 
         $this->load->model('invoices/mdl_invoices');
 
-        $address_name = $this->input->post('address_name');
-        $address_line_1 = $this->input->post('address_line_1');
-        $address_line_2 = $this->input->post('address_line_2');
-        $address_postal_code = $this->input->post('address_postal_code');
-        $address_city = $this->input->post('address_city');
-        $address_state = $this->input->post('address_state');
-        $address_country = $this->input->post('address_country');
+        $address_name                  = $this->input->post('address_name');
+        $address_line_1                = $this->input->post('address_line_1');
+        $address_line_2                = $this->input->post('address_line_2');
+        $address_postal_code           = $this->input->post('address_postal_code');
+        $address_city                  = $this->input->post('address_city');
+        $address_state                 = $this->input->post('address_state');
+        $address_country               = $this->input->post('address_country');
         $clicksend_add_cost_to_invoice = $this->input->post('clicksend_add_cost_to_invoice');
-        $print_duplex = $this->input->post('print_duplex');
-        $print_color = $this->input->post('print_color');
+        $print_duplex                  = $this->input->post('print_duplex');
+        $print_color                   = $this->input->post('print_color');
 
         if (empty($address_name) || empty($address_line_1) || empty($address_country)) {
             $this->session->set_flashdata('alert_danger', trans('address_missing'));
@@ -144,93 +147,92 @@ class Clicksend extends Admin_Controller
 
         $invoice = $this->mdl_invoices->get_by_id($invoice_id);
         $this->mdl_invoices->generate_invoice_number_if_applicable($invoice_id);
-        
+
         $options = [
-            "method" => "POST",
-            "action" => "post/letters/send",
-            "auth" => $this->clicksend_auth,
-            "body" => [
-                "file_url" => clicksend_getPDFURL($invoice),
-                "duplex" => intval($print_duplex),
-                "colour" => intval($print_color),
-                "priority_post" => 0,
-                "template_used" => 0,
-                "recipients" => [[
-                    "address_name" => $address_name,
-                    "address_line_1" => $address_line_1,
-                    "address_line_2" => $address_line_2,
-                    "address_postal_code" => $address_postal_code,
-                    "address_city" => $address_city,
-                    "address_state" => $address_state,
-                    "address_country" => $address_country,
-                    "return_address_id" => $this->getReturnAddressID($invoice)
+            'method' => 'POST',
+            'action' => 'post/letters/send',
+            'auth'   => $this->clicksend_auth,
+            'body'   => [
+                'file_url'      => clicksend_getPDFURL($invoice),
+                'duplex'        => (int) $print_duplex,
+                'colour'        => (int) $print_color,
+                'priority_post' => 0,
+                'template_used' => 0,
+                'recipients'    => [[
+                    'address_name'        => $address_name,
+                    'address_line_1'      => $address_line_1,
+                    'address_line_2'      => $address_line_2,
+                    'address_postal_code' => $address_postal_code,
+                    'address_city'        => $address_city,
+                    'address_state'       => $address_state,
+                    'address_country'     => $address_country,
+                    'return_address_id'   => $this->getReturnAddressID($invoice),
                 ]],
-                "source" => "Invoiceplane_Clicksend_Module"
-            ]
+                'source' => 'Invoiceplane_Clicksend_Module',
+            ],
         ];
-        
+
         $response = clicksendapi_request($options);
 
         /*header("Content-type: application/json");
         echo json_encode($response);
         exit();*/
 
-        if($response["error"]){
-            $this->session->set_flashdata('alert_danger', $response["msg"]);
+        if ($response['error']) {
+            $this->session->set_flashdata('alert_danger', $response['msg']);
             redirect('clicksend/invoice/' . $invoice_id);
         }
 
-        if($response["response"]["response_code"] == "SUCCESS"){
+        if ($response['response']['response_code'] == 'SUCCESS') {
             $this->mdl_invoices->mark_sent($invoice_id);
-            $this->session->set_flashdata('alert_success', trans('letter_successfully_sent').".<br><small>".trans('price').": ".format_currency($response["response"]["data"]["total_price"])."</small>");
+            $this->session->set_flashdata('alert_success', trans('letter_successfully_sent') . '.<br><small>' . trans('price') . ': ' . format_currency($response['response']['data']['total_price']) . '</small>');
             redirect('invoices/view/' . $invoice_id);
-        }else{
-            $this->session->set_flashdata('alert_danger', $response["response"]["response_msg"]);
+        } else {
+            $this->session->set_flashdata('alert_danger', $response['response']['response_msg']);
             redirect('clicksend/invoice/' . $invoice_id);
         }
     }
 
     private function getReturnAddressID($invoice = null)
     {
-        if (!$this->clicksend_configured) {
+        if ( ! $this->clicksend_configured) {
             return;
         }
-        if (!$this->clicksend_auth) {
+        if ( ! $this->clicksend_auth) {
             $this->clicksend_auth = clicksend_getAuth();
         }
 
-        if(!empty(get_setting('clicksend_return_address_id'))){
+        if ( ! empty(get_setting('clicksend_return_address_id'))) {
             return get_setting('clicksend_return_address_id');
-        }else{
-            if($invoice == null) return null;
+        }
+            if ($invoice == null) {
+            return;
+            }
 
             $response = clicksendapi_request([
-                "method" => "POST",
-                "action" => "post/return-addresses",
-                "auth" => $this->clicksend_auth,
-                "body" => [
-                    "address_name" => $invoice->user_name,
-                    "address_line_1" => $invoice->user_address_1,
-                    "address_line_2" => $invoice->user_address_2,
-                    "address_postal_code" => $invoice->user_zip,
-                    "address_city" => $invoice->user_city,
-                    "address_state" => $invoice->user_state,
-                    "address_country" => $invoice->user_country
-                ]
+                'method' => 'POST',
+                'action' => 'post/return-addresses',
+                'auth'   => $this->clicksend_auth,
+                'body'   => [
+                    'address_name'        => $invoice->user_name,
+                    'address_line_1'      => $invoice->user_address_1,
+                    'address_line_2'      => $invoice->user_address_2,
+                    'address_postal_code' => $invoice->user_zip,
+                    'address_city'        => $invoice->user_city,
+                    'address_state'       => $invoice->user_state,
+                    'address_country'     => $invoice->user_country,
+                ],
             ]);
 
-            if($response["error"]){
-                return null;
+            if ($response['error']) {
+                return;
             }
-            
-            if($response["response"]["response_code"] == "SUCCESS"){
-                $return_address_id = $response["response"]["data"]["return_address_id"];
-                $this->mdl_settings->save('clicksend_return_address_id', $return_address_id);
-                return $return_address_id;
-            }else{
-                return null;
-            }
-        }
-    }
 
+            if ($response['response']['response_code'] == 'SUCCESS') {
+                $return_address_id = $response['response']['data']['return_address_id'];
+                $this->mdl_settings->save('clicksend_return_address_id', $return_address_id);
+
+                return $return_address_id;
+            }
+    }
 }

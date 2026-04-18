@@ -1,5 +1,8 @@
 <?php
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if ( ! defined('BASEPATH')) {
+exit('No direct script access allowed');
+}
 
 /*
  * InvoicePlane - Clicksend Module
@@ -11,11 +14,12 @@ if (!defined('BASEPATH')) exit('No direct script access allowed');
  */
 
 /**
- * Class View
+ * Class View.
  */
 class View extends Base_Controller
-{   
+{
     private $clicksend_configured;
+
     private $clicksend_auth;
 
     /**
@@ -36,14 +40,14 @@ class View extends Base_Controller
     }
 
     /**
-     * @param $clicksend_key
-     * @param $invoice_url_key
+     * @param      $clicksend_key
+     * @param      $invoice_url_key
      * @param bool $stream
      * @param null $invoice_template
      */
     public function generate_invoice_pdf($clicksend_key, $invoice_url_key, $stream = true, $invoice_template = null)
     {
-        if($clicksend_key == md5(clicksend_getAuth())){
+        if ($clicksend_key == md5(clicksend_getAuth())) {
             $this->load->model('invoices/mdl_invoices');
 
             $invoice = $this->mdl_invoices->where('invoice_url_key', $invoice_url_key)->get();
@@ -51,7 +55,7 @@ class View extends Base_Controller
             if ($invoice->num_rows() == 1) {
                 $invoice = $invoice->row();
 
-                if (!$invoice_template) {
+                if ( ! $invoice_template) {
                     $invoice_template = get_setting('pdf_invoice_template');
                 }
 
