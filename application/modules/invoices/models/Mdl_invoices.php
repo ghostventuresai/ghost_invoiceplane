@@ -46,27 +46,27 @@ class Mdl_Invoices extends Response_Model
             '4' => [
                 'label' => trans('paid'),
                 'class' => 'paid',
-                'href' => 'invoices/status/paid'
+                'href'  => 'invoices/status/paid',
             ],
             '5' => [
                 'label' => trans('partial'),
                 'class' => 'partial',
-                'href' => 'invoices/status/partial'
+                'href'  => 'invoices/status/partial',
             ],
             '6' => [
                 'label' => trans('overdue'),
                 'class' => 'overdue',
-                'href' => 'invoices/status/overdue'
+                'href'  => 'invoices/status/overdue',
             ],
             '7' => [
                 'label' => trans('unpaid'),
                 'class' => 'unpaid',
-                'href' => 'invoices/status/unpaid'
+                'href'  => 'invoices/status/unpaid',
             ],
             '99' => [
                 'label' => trans('archived'),
                 'class' => 'archived',
-                'href' => 'invoices/status/archived'
+                'href'  => 'invoices/status/archived',
             ],
         ];
     }
@@ -575,7 +575,7 @@ class Mdl_Invoices extends Response_Model
 
         return $this;
     }
-        
+
     public function is_paid()
     {
         $this->filter_where('invoice_status_id', 4);
