@@ -17,13 +17,17 @@
             <th class="text-right"><?= lang('expenses') ?></th>
             <th class="text-right"><?= lang('expense_tax') ?></th>
         </tr>
-        <?php foreach($results as $year => $clients): ?>
+        <?php foreach ($results as $year => $clients): ?>
             <tr>
                 <th class="bg-info" colspan="8"><?= $year ?></th>
             </tr>
             <?php $total = []; ?>
-            <?php foreach($clients as $client => $data): ?>
-                <?php foreach($data as $key => $value) { if (!isset($total[$key])) { $total[$key] = 0; }; $total[$key] += $value; } ?>
+            <?php foreach ($clients as $client => $data): ?>
+                <?php foreach ($data as $key => $value) {
+                if ( ! isset($total[$key])) {
+                $total[$key] = 0;
+                } $total[$key] += $value;
+                } ?>
                 <tr>
                     <td></td>
                     <td><?= $client ?></td>

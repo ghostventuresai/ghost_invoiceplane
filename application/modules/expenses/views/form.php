@@ -1,6 +1,6 @@
-<?php 
-$attributes = array('class' => 'form-horizontal', 'enctype' => 'multipart/form-data');
-echo form_open('',$attributes);
+<?php
+$attributes = ['class' => 'form-horizontal', 'enctype' => 'multipart/form-data'];
+echo form_open('', $attributes);
 //<form method="post" class="form-horizontal" >
 ?>
 
@@ -11,26 +11,24 @@ echo form_open('',$attributes);
     	
         <h1>Edit Expense <?php echo $expense_id; ?></h1>
          <?php
-         $this->layout->load_view('layout/header_buttons'); 
+         $this->layout->load_view('layout/header_buttons');
         ?>
        
         
     	</div>
-    <?php }
-		else
-		{
-			?>
+    <?php } else {
+            ?>
             <div id="headerbar">
     	
             <h1>Add Expense</h1>
             <?php
-			 $this->layout->load_view('layout/header_buttons'); 
-			?>
+             $this->layout->load_view('layout/header_buttons');
+            ?>
             
             </div>
             <?php
-		}
-	 ?>
+        }
+     ?>
 
     
 
@@ -110,7 +108,7 @@ echo form_open('',$attributes);
                 <?php } ?>
 
                 <select id="payment_method_id" name="payment_method_id" class="form-control"
-                    <?php echo($this->mdl_expenses->form_value('payment_method_id') ? 'disabled="disabled"' : ''); ?>>
+                    <?php echo $this->mdl_expenses->form_value('payment_method_id') ? 'disabled="disabled"' : ''; ?>>
 
                     <?php foreach ($payment_methods as $payment_method) { ?>
                         <option value="<?php echo $payment_method->payment_method_id; ?>"
@@ -127,7 +125,7 @@ echo form_open('',$attributes);
                 <label for="expense_file" class="control-label">Select File to upload</label>
             </div>
             <div class="col-xs-12 col-sm-6">
-                Current File:<a href='<?php echo site_url('expenses/getfile/').$expense_id; ?>'>Download</a>
+                Current File:<a href='<?php echo site_url('expenses/getfile/') . $expense_id; ?>'>Download</a>
             </div>
             <div class="col-xs-12 col-sm-6">
                 <input type="file" name="expense_file"
@@ -164,4 +162,4 @@ echo form_open('',$attributes);
 		 
     </div>
 
-<?php echo form_close();?>
+<?php echo form_close(); ?>
