@@ -256,11 +256,15 @@ table.item-table {
                     <?php echo format_amount($item->item_tax_rate_percent) . '%'; ?>
 				<?php endif; ?>
                 </td>
-                    <td class="text-right">
-				<?php if ($show_item_discounts > 0) : ?>
-                        <?php echo format_currency($item->item_discount); ?>
+				<?php if ($show_item_discounts) : ?>
+					<?php if ($item->item_discount > 0) : ?>
+						<td class="text-right">
+						<?php echo format_currency($item->item_discount); ?>
+						</td>
+					<?php else : ?>
+						<td class="text-right"></td>
+					<?php endif; ?>
 				<?php endif; ?>
-                    </td>
                 <td class="text-right">
 				<?php if ($item->item_subtotal> 0) : ?>
                     <?php echo format_currency($item->item_subtotal); ?>
@@ -281,25 +285,17 @@ table.item-table {
             <td class="text-right"><?php echo format_currency($invoice->invoice_item_subtotal); ?></td>
         </tr>
        
-        <?php if ($invoice->invoice_item_tax_total > null) {
-            foreach($taxarray2 as $key => $value ) :?>
-                <tr>
-                    <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right"></td>
-                    <td class="text-right"><?php echo 'USt.('. format_amount($value['taxperc']).'%)'; ?></>
-                    </td>
-                    <td class="text-right"><?php echo format_currency($value['taxamount']); ?></td>
-                </tr>
-        <?php endforeach ?>
-        <!--<tr> Steuer Summe
-                <td class="text-right"></td>
-                <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right">
-                    <?php _trans('item_tax'); ?>
+        <?php if ($invoice->invoice_item_tax_total > 0) {
+			foreach($taxarray2 as $key => $value ) :
+				if ($value['taxamount'] != 0 && !empty($value['taxamount'])) :?>
+            <tr>
+                <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right"></td>
+                <td class="text-right"><?php echo 'USt.('. format_amount($value['taxperc']).'%)'; ?></>
                 </td>
-                <td class="text-right">
-                    <?php echo format_currency($invoice->invoice_item_tax_total != 0) ? $invoice->invoice_item_tax_total : null;?>
-                </td>
-            </tr>-->
-       <?php } ?>
+                <td class="text-right"><?php echo format_currency($value['taxamount']); ?></td>
+            </tr>
+		<?php endif;
+		endforeach;	}	?>
 
         <?php foreach ($invoice_tax_rates as $invoice_tax_rate) : ?>
             <tr>
