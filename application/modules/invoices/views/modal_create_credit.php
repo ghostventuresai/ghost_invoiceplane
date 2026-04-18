@@ -83,7 +83,7 @@
                 <li><?php echo trans('client') . ': ' . htmlsc($invoice->client_name); ?></li>
                 <li><?php echo trans('credit_invoice_date') . ': ' . $credit_date; ?></li>
                 <li><?php if (isset($credit_invoice_group)) {
-                            echo trans('invoice_group') . ': ' . $credit_invoice_group; 
+                            echo trans('invoice_group') . ': ' . $credit_invoice_group;
                         } else {
                             echo trans('invoice_group') . ': <b>' . trans('none') . '</b>';
                         } ?>
