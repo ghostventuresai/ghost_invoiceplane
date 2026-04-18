@@ -19,7 +19,9 @@
                     <tr>
                         <!-- Logo -->
                         <td class="w-4">
-                            <?php if ($logo = invoice_logo()) { echo $logo . '<br><br>'; } ?>
+                            <?php if ($logo = invoice_logo()) {
+                            echo $logo . '<br><br>';
+                            } ?>
                         </td>
                         <!-- Empty Space -->
                         <td class="w-2"></td>
@@ -187,7 +189,7 @@
                     </tbody>
                     <tbody class="invoice-sums">
                         <tr>
-                            <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right px-1 py-2 bt">
+                            <td <?php echo $show_item_discounts ? 'colspan="5"' : 'colspan="4"'; ?> class="text-right px-1 py-2 bt">
                                 <?php _trans('subtotal'); ?>
                             </td>
                             <td class="text-right py-2 px-1 bt"><?php echo format_currency($invoice->invoice_item_subtotal); ?></td>
@@ -195,7 +197,7 @@
 
                         <?php if ($invoice->invoice_item_tax_total > 0) { ?>
                             <tr>
-                                <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right py-2 px-1 bt">
+                                <td <?php echo $show_item_discounts ? 'colspan="5"' : 'colspan="4"'; ?> class="text-right py-2 px-1 bt">
                                     <?php _trans('item_tax'); ?>
                                 </td>
                                 <td class="text-right py-2 px-1 bt">
@@ -206,7 +208,7 @@
 
                         <?php foreach ($invoice_tax_rates as $invoice_tax_rate) : ?>
                             <tr>
-                                <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right py-2 px-1 bt">
+                                <td <?php echo $show_item_discounts ? 'colspan="5"' : 'colspan="4"'; ?> class="text-right py-2 px-1 bt">
                                     <?php echo htmlsc($invoice_tax_rate->invoice_tax_rate_name) . ' (' . format_amount($invoice_tax_rate->invoice_tax_rate_percent) . '%)'; ?>
                                 </td>
                                 <td class="text-right py-2 px-1 bt">
@@ -217,7 +219,7 @@
 
                         <?php if ($invoice->invoice_discount_percent != '0.00') : ?>
                             <tr>
-                                <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right py-2 px-1 bt">
+                                <td <?php echo $show_item_discounts ? 'colspan="5"' : 'colspan="4"'; ?> class="text-right py-2 px-1 bt">
                                     <?php _trans('discount'); ?>
                                 </td>
                                 <td class="text-right py-2 px-1 bt">
@@ -227,7 +229,7 @@
                         <?php endif; ?>
                         <?php if ($invoice->invoice_discount_amount != '0.00') : ?>
                             <tr>
-                                <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right py-2 px-1 bt">
+                                <td <?php echo $show_item_discounts ? 'colspan="5"' : 'colspan="4"'; ?> class="text-right py-2 px-1 bt">
                                     <?php _trans('discount'); ?>
                                 </td>
                                 <td class="text-right py-2 px-1 bt">
@@ -237,7 +239,7 @@
                         <?php endif; ?>
 
                         <tr>
-                            <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right py-2 px-1 bt">
+                            <td <?php echo $show_item_discounts ? 'colspan="5"' : 'colspan="4"'; ?> class="text-right py-2 px-1 bt">
                                 <b><?php _trans('total'); ?></b>
                             </td>
                             <td class="text-right py-2 px-1 bt">
@@ -245,7 +247,7 @@
                             </td>
                         </tr>
                         <tr>
-                            <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right py-2 px-1 bt">
+                            <td <?php echo $show_item_discounts ? 'colspan="5"' : 'colspan="4"'; ?> class="text-right py-2 px-1 bt">
                                 <?php _trans('paid'); ?>
                             </td>
                             <td class="text-right py-2 px-1 bt">
@@ -253,7 +255,7 @@
                             </td>
                         </tr>
                         <tr>
-                            <td <?php echo($show_item_discounts ? 'colspan="5"' : 'colspan="4"'); ?> class="text-right py-2 px-1 bt text-green">
+                            <td <?php echo $show_item_discounts ? 'colspan="5"' : 'colspan="4"'; ?> class="text-right py-2 px-1 bt text-green">
                                 <b><?php _trans('balance'); ?></b>
                             </td>
                             <td class="text-right py-2 px-1 bt text-green">
