@@ -59,7 +59,7 @@ class Mdl_Invoice_Groups extends Response_Model
             'invoice_group_reset_monthly' => [
                 'field' => 'invoice_group_reset_monthly',
                 'label' => trans('reset_monthly'),
-                'rules' => 'boolean',
+                'rules' => 'in_list[0,1]',
             ],
         ];
     }
@@ -174,7 +174,7 @@ class Mdl_Invoice_Groups extends Response_Model
                         $replace = date('d');
                         break;
                     case 'id':
-                        $replace = mb_str_pad($next_id, max($left_pad, 2), '0', STR_PAD_LEFT);
+                        $replace = str_pad($next_id, max($left_pad, 2), '0', STR_PAD_LEFT);
                         break;
                     default:
                         $replace = '';
