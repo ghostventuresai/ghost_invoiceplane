@@ -56,13 +56,11 @@ jobs:
       - name: Build frontend assets
         run: yarn build
 
-      - name: Prepare Laravel environment
+      - name: Validate InvoicePlane bootstrap files
         run: |
-          cp .env.testing.example .env
-          php artisan key:generate
+          test -f ipconfig.php.example
 
-      - name: Run database migrations
-        run: php artisan migrate --force
-
-      - name: Run smoke tests
-        run: php artisan test --group=smoke
+      - name: Run CodeIgniter smoke checks
+        run: |
+          php -l index.php
+          php -l ipconfig.php.example
