@@ -36,6 +36,7 @@ class Clicksend extends Admin_Controller
         if ($this->clicksend_configured == false) {
             $this->layout->buffer('content', 'clicksend/not_configured');
             $this->layout->render();
+            exit;
         }
     }
 
@@ -129,16 +130,15 @@ class Clicksend extends Admin_Controller
 
         $this->load->model('invoices/mdl_invoices');
 
-        $address_name                  = $this->input->post('address_name');
-        $address_line_1                = $this->input->post('address_line_1');
-        $address_line_2                = $this->input->post('address_line_2');
-        $address_postal_code           = $this->input->post('address_postal_code');
-        $address_city                  = $this->input->post('address_city');
-        $address_state                 = $this->input->post('address_state');
-        $address_country               = $this->input->post('address_country');
-        $clicksend_add_cost_to_invoice = $this->input->post('clicksend_add_cost_to_invoice');
-        $print_duplex                  = $this->input->post('print_duplex');
-        $print_color                   = $this->input->post('print_color');
+        $address_name        = $this->input->post('address_name');
+        $address_line_1      = $this->input->post('address_line_1');
+        $address_line_2      = $this->input->post('address_line_2');
+        $address_postal_code = $this->input->post('address_postal_code');
+        $address_city        = $this->input->post('address_city');
+        $address_state       = $this->input->post('address_state');
+        $address_country     = $this->input->post('address_country');
+        $print_duplex        = $this->input->post('print_duplex');
+        $print_color         = $this->input->post('print_color');
 
         if (empty($address_name) || empty($address_line_1) || empty($address_country)) {
             $this->session->set_flashdata('alert_danger', trans('address_missing'));
@@ -146,6 +146,10 @@ class Clicksend extends Admin_Controller
         }
 
         $invoice = $this->mdl_invoices->get_by_id($invoice_id);
+        if (!$invoice) {
+            $this->session->set_flashdata('alert_danger', trans('invoice_not_found'));
+            redirect('invoices');
+        }
         $this->mdl_invoices->generate_invoice_number_if_applicable($invoice_id);
 
         $options = [

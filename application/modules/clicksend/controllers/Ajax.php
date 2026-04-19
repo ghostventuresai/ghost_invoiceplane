@@ -92,6 +92,17 @@ class Ajax extends Admin_Controller
 
         $invoice = $this->mdl_invoices->get_by_id($invoice_id);
 
+        if (!$invoice) {
+            http_response_code(404);
+            exit(json_encode(["error" => true, "msg" => "invoice not found"]));
+        }
+
+        $current_user_id = $this->session->userdata('user_id');
+        if ($current_user_id === null || (isset($invoice->user_id) && (int)$invoice->user_id !== (int)$current_user_id)) {
+            http_response_code(403);
+            exit(json_encode(["error" => true, "msg" => "not authorized to access this invoice"]));
+        }
+
         $options = [
             'method' => 'POST',
             'action' => 'post/letters/price',
