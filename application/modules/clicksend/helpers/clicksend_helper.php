@@ -25,16 +25,16 @@ function clicksend_configured()
     return $CI->mdl_settings->setting('clicksend_api_username') && $CI->mdl_settings->setting('clicksend_api_key');
 }
 
-function clicksend_getAuth()
+function clicksend_get_auth()
 {
     $CI = &get_instance();
 
     return base64_encode($CI->mdl_settings->setting('clicksend_api_username') . ':' . $CI->mdl_settings->setting('clicksend_api_key'));
 }
 
-function clicksend_getPDFURL($invoice)
+function clicksend_get_pdf_url($invoice)
 {
-    return site_url('clicksend/view/generate_invoice_pdf/' . md5(clicksend_getAuth()) . '/' . $invoice->invoice_url_key);
+    return site_url('clicksend/view/generate_invoice_pdf/' . md5(clicksend_get_auth()) . '/' . $invoice->invoice_url_key);
 }
 
 function clicksendapi_request($options = [])
@@ -100,7 +100,8 @@ function clicksendapi_request($options = [])
 
     $response = json_decode(curl_exec($ch), true);
     if (curl_errno($ch)) {
-        return ['error' => true, 'response' => $response, 'msg' => curl_error($ch)];
+        curl_close($ch);
+        return ["error" => true, "response" => $response, "msg" => curl_error($ch)];
     }
     curl_close($ch);
 

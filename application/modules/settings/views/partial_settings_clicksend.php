@@ -32,7 +32,7 @@
 
         <div class="panel panel-default">
             <div class="panel-heading">
-                <?php _trans('Clicksend'); ?>
+                <?php _trans('clicksend'); ?>
             </div>
             <div class="panel-body">
 
@@ -58,7 +58,7 @@
                         </div>
                         
                         <div class="form-group">
-                            <btn class="btn btn-primary ajax-loader" id="clicksend_check_api_cred"><?php _trans('check_api_credentials'); ?></btn>
+                            <button type="button" class="btn btn-primary ajax-loader" id="clicksend_check_api_cred"><?php _trans('check_api_credentials'); ?></button>
                         </div>
                         
                         <div class="form-group">

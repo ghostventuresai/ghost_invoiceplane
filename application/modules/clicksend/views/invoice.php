@@ -24,7 +24,15 @@
             },
             function (data) {
                 $(".fullpage-loader-close").click();
-                alert("<?php _trans('price'); ?>: "+data.total_price_format)
+                if (data && typeof data.total_price_format !== 'undefined') {
+                    alert("<?php _trans('price'); ?>: " + data.total_price_format);
+                } else {
+                    alert("An unexpected response was received while retrieving the price.");
+                }
+            })
+            .fail(function () {
+                $(".fullpage-loader-close").click();
+                alert("An error occurred while retrieving the price.");
             });
         });
     });
@@ -39,10 +47,10 @@
 
         <div class="headerbar-item pull-right">
             <div class="btn-group btn-group-sm">
-                <btn class="btn btn-info ajax-loader" id="clicksend_check_price_btn">
+                <button type="button" class="btn btn-info ajax-loader" id="clicksend_check_price_btn">
                     <i class="fa fa-money"></i>
                     <?php _trans('clicksend_check_price'); ?>
-                </btn>
+                </button>
                 <button class="btn btn-primary ajax-loader" name="btn_send" value="1">
                     <i class="fa fa-send"></i>
                     <?php _trans('send'); ?>
@@ -104,9 +112,9 @@
                     <div class="controls">
                         <select name="address_country" id="address_country" class="form-control simple-select">
                             <?php foreach ($countries as $cldr => $country) { ?>
-                                <option value="<?php echo $cldr; ?>"
+                                <option value="<?php echo html_escape($cldr); ?>"
                                     <?php check_select($invoice->client_country, $cldr); ?>
-                                ><?php echo $country ?></option>
+                                ><?php echo html_escape($country); ?></option>
                             <?php } ?>
                         </select>
                     </div>
