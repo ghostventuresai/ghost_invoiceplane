@@ -55,14 +55,14 @@ module.exports = function(grunt) {
       dev: {
         options: {
           map: true,
-          processors: [require("autoprefixer")]
+          processors: [require("autoprefixer")()]
         },
         src: ["assets/**/css/*.css", "!assets/core/css/custom.css", "!assets/core/css/custom-pdf.css"]
       },
       build: {
         options: {
           map: false,
-          processors: [require("autoprefixer")]
+          processors: [require("autoprefixer")()]
         },
         src: ["assets/**/css/*.css", "!assets/core/css/custom.css", "!assets/core/css/custom-pdf.css"]
       }

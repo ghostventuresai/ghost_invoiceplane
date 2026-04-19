@@ -9,5 +9,5 @@
 
 <script>
     // Redirect to Mollie payment creation endpoint
-    window.location.href = '<?php echo site_url('guest/gateways/mollie/mollie_create_payment/' . $invoice_url_key); ?>';
+    window.location.href = '<?php echo site_url('guest/gateways/mollie/mollie_create_payment/' . html_escape($invoice_url_key)); ?>';
 </script>
