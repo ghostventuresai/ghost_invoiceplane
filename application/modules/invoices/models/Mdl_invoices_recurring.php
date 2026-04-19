@@ -96,6 +96,9 @@ class Mdl_Invoices_Recurring extends Response_Model
                 'label' => trans('every'),
                 'rules' => 'required',
             ],
+            'generate_if_unpaid' => [
+                'field' => 'generate_if_unpaid',
+            ],
         ];
     }
 
@@ -135,7 +138,31 @@ class Mdl_Invoices_Recurring extends Response_Model
      */
     public function active()
     {
+        // Base date filter: only invoices due to recur now and not ended
         $this->filter_where('recur_next_date <= date(NOW()) AND (recur_end_date > date(NOW()) OR recur_end_date IS NULL)');
+
+        // Apply payment-based filtering: exclude recurring invoices with unpaid generated invoices
+        // when generate_if_unpaid = 0
+        // Note: The NOT EXISTS subquery uses hardcoded table/column names (not user input) so SQL injection is not a risk
+        //
+        // Invoice statuses: 1=Draft, 2=Sent, 3=Viewed, 4=Paid
+        // This query checks invoice_balance > 0, which includes ALL invoices with an outstanding balance
+        // regardless of status (including Draft invoices with status_id=1).
+        // Deleted invoices are not included (they are physically removed from the database).
+        // Therefore, when generate_if_unpaid=0, any unpaid generated invoice (including drafts) will pause generation.
+        $this->db->group_start();
+        $this->db->where('ip_invoices_recurring.generate_if_unpaid', 1);
+        $this->db->or_group_start();
+        $this->db->where('ip_invoices_recurring.generate_if_unpaid', 0);
+        $this->db->where('NOT EXISTS (
+            SELECT 1
+            FROM ip_invoices AS generated_inv
+            JOIN ip_invoice_amounts AS inv_amt ON inv_amt.invoice_id = generated_inv.invoice_id
+            WHERE generated_inv.invoice_recurring_id = ip_invoices_recurring.invoice_recurring_id
+              AND inv_amt.invoice_balance > 0
+        )', null, false);
+        $this->db->group_end();
+        $this->db->group_end();
 
         return $this;
     }
