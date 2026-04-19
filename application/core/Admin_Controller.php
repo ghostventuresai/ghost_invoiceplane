@@ -92,23 +92,6 @@ class Admin_Controller extends User_Controller
         $this->session->set_userdata('setup_security_checked', true);
     }
 
-    protected function setCacheHeaders()
-    {
-        $this->output
-            ->set_header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0')
-            ->set_header('Pragma: no-cache')
-            ->set_header('Expires: Sat, 26 Jul 1997 05:00:00 GMT');
-
-        $xFrameOptions = env('X_FRAME_OPTIONS');
-        if ( ! empty($xFrameOptions)) {
-            $this->output->set_header('X-Frame-Options: ' . $xFrameOptions);
-        }
-
-        if (env_bool('ENABLE_X_CONTENT_TYPE_OPTIONS', 'true')) {
-            $this->output->set_header('X-Content-Type-Options: nosniff');
-        }
-    }
-
     /**
      * Recursively sanitize array values.
      *

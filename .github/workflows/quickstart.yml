@@ -56,13 +56,8 @@ jobs:
       - name: Build frontend assets
         run: yarn build
 
-      - name: Prepare Laravel environment
-        run: |
-          cp .env.testing.example .env
-          php artisan key:generate
+      - name: Prepare InvoicePlane configuration
+        run: cp ipconfig.php.example ipconfig.php
 
-      - name: Run database migrations
-        run: php artisan migrate --force
-
-      - name: Run smoke tests
-        run: php artisan test --group=smoke
+      - name: Run PHPUnit test suite
+        run: vendor/bin/phpunit

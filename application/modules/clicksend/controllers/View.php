@@ -20,8 +20,6 @@ class View extends Base_Controller
 {
     private $clicksend_configured;
 
-    private $clicksend_auth;
-
     /**
      * Clicksend constructor.
      */
@@ -47,22 +45,28 @@ class View extends Base_Controller
      */
     public function generate_invoice_pdf($clicksend_key, $invoice_url_key, $stream = true, $invoice_template = null)
     {
-        if ($clicksend_key == md5(clicksend_getAuth())) {
-            $this->load->model('invoices/mdl_invoices');
-
-            $invoice = $this->mdl_invoices->where('invoice_url_key', $invoice_url_key)->get();
-
-            if ($invoice->num_rows() == 1) {
-                $invoice = $invoice->row();
-
-                if ( ! $invoice_template) {
-                    $invoice_template = get_setting('pdf_invoice_template');
-                }
-
-                $this->load->helper('pdf');
-
-                generate_invoice_pdf($invoice->invoice_id, $stream, $invoice_template, 1);
-            }
+        if ( ! hash_equals((string) md5(clicksend_get_auth()), (string) $clicksend_key)) {
+            http_response_code(401);
+            exit();
         }
+
+        $this->load->model('invoices/mdl_invoices');
+
+        $invoice = $this->mdl_invoices->where('invoice_url_key', $invoice_url_key)->get();
+
+        if ($invoice->num_rows() != 1) {
+            http_response_code(404);
+            exit();
+        }
+
+        $invoice = $invoice->row();
+
+        if ( ! $invoice_template) {
+            $invoice_template = get_setting('pdf_invoice_template');
+        }
+
+        $this->load->helper('pdf');
+
+        generate_invoice_pdf($invoice->invoice_id, $stream, $invoice_template, 1);
     }
 }

@@ -70,6 +70,8 @@ function clicksendapi_request($options = [])
     $ch = curl_init();
     curl_setopt($ch, CURLOPT_URL, $clicksend_api_url . $options['api_version'] . '/' . $options['action']);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 30);
 
     switch ($options['method']) {
         case 'GET':
@@ -100,8 +102,10 @@ function clicksendapi_request($options = [])
 
     $response = json_decode(curl_exec($ch), true);
     if (curl_errno($ch)) {
+        $error = curl_error($ch);
         curl_close($ch);
-        return ["error" => true, "response" => $response, "msg" => curl_error($ch)];
+
+        return ['error' => true, 'response' => $response, 'msg' => $error];
     }
     curl_close($ch);
 

@@ -73,37 +73,37 @@
                 <div class="form-group">
                     <label for="address_name"><?php _trans('client_name'); ?></label>
                     <input type="text" name="address_name" id="address_name" class="form-control" required
-                        value="<?php echo $invoice->client_name; ?>">
+                        value="<?php echo html_escape($invoice->client_name); ?>">
                 </div>
 
                 <div class="form-group">
                     <label for="address_line_1"><?php _trans('street_address'); ?></label>
                     <input type="text" name="address_line_1" id="address_line_1" class="form-control" required
-                        value="<?php echo $invoice->client_address_1; ?>">
+                        value="<?php echo html_escape($invoice->client_address_1); ?>">
                 </div>
 
                 <div class="form-group">
                     <label for="address_line_2"><?php _trans('street_address_2'); ?></label>
                     <input type="text" name="address_line_2" id="address_line_2" class="form-control"
-                        value="<?php echo $invoice->client_address_2; ?>">
+                        value="<?php echo html_escape($invoice->client_address_2); ?>">
                 </div>
 
                 <div class="form-group">
                     <label for="address_postal_code"><?php _trans('zip_code'); ?></label>
                     <input type="text" name="address_postal_code" id="address_postal_code" class="form-control" 
-                        value="<?php echo $invoice->client_zip; ?>">
+                        value="<?php echo html_escape($invoice->client_zip); ?>">
                 </div>
 
                 <div class="form-group">
                     <label for="address_city"><?php _trans('city'); ?></label>
                     <input type="text" name="address_city" id="address_city" class="form-control" 
-                        value="<?php echo $invoice->client_city; ?>">
+                        value="<?php echo html_escape($invoice->client_city); ?>">
                 </div>
 
                 <div class="form-group">
                     <label for="address_state"><?php _trans('state'); ?></label>
                     <input type="text" name="address_state" id="address_state" class="form-control"
-                        value="<?php echo $invoice->client_state; ?>">
+                        value="<?php echo html_escape($invoice->client_state); ?>">
                 </div>
 
                 <div class="form-group">

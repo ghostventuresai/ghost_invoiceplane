@@ -125,7 +125,7 @@ class Clicksend extends Admin_Controller
             return;
         }
         if ( ! $this->clicksend_auth) {
-            $this->clicksend_auth = clicksend_getAuth();
+            $this->clicksend_auth = clicksend_get_auth();
         }
 
         $this->load->model('invoices/mdl_invoices');
@@ -157,7 +157,7 @@ class Clicksend extends Admin_Controller
             'action' => 'post/letters/send',
             'auth'   => $this->clicksend_auth,
             'body'   => [
-                'file_url'      => clicksend_getPDFURL($invoice),
+                'file_url'      => clicksend_get_pdf_url($invoice),
                 'duplex'        => (int) $print_duplex,
                 'colour'        => (int) $print_color,
                 'priority_post' => 0,
@@ -178,10 +178,6 @@ class Clicksend extends Admin_Controller
 
         $response = clicksendapi_request($options);
 
-        /*header("Content-type: application/json");
-        echo json_encode($response);
-        exit();*/
-
         if ($response['error']) {
             $this->session->set_flashdata('alert_danger', $response['msg']);
             redirect('clicksend/invoice/' . $invoice_id);
@@ -192,7 +188,7 @@ class Clicksend extends Admin_Controller
             $this->session->set_flashdata('alert_success', trans('letter_successfully_sent') . '.<br><small>' . trans('price') . ': ' . format_currency($response['response']['data']['total_price']) . '</small>');
             redirect('invoices/view/' . $invoice_id);
         } else {
-            $this->session->set_flashdata('alert_danger', $response['response']['response_msg']);
+            $this->session->set_flashdata('alert_danger', html_escape($response['response']['response_msg']));
             redirect('clicksend/invoice/' . $invoice_id);
         }
     }
@@ -203,30 +199,31 @@ class Clicksend extends Admin_Controller
             return;
         }
         if ( ! $this->clicksend_auth) {
-            $this->clicksend_auth = clicksend_getAuth();
+            $this->clicksend_auth = clicksend_get_auth();
         }
 
         if ( ! empty(get_setting('clicksend_return_address_id'))) {
             return get_setting('clicksend_return_address_id');
         }
-            if ($invoice == null) {
-            return;
-            }
 
-            $response = clicksendapi_request([
-                'method' => 'POST',
-                'action' => 'post/return-addresses',
-                'auth'   => $this->clicksend_auth,
-                'body'   => [
-                    'address_name'        => $invoice->user_name,
-                    'address_line_1'      => $invoice->user_address_1,
-                    'address_line_2'      => $invoice->user_address_2,
-                    'address_postal_code' => $invoice->user_zip,
-                    'address_city'        => $invoice->user_city,
-                    'address_state'       => $invoice->user_state,
-                    'address_country'     => $invoice->user_country,
-                ],
-            ]);
+        if ($invoice == null) {
+            return;
+        }
+
+        $response = clicksendapi_request([
+            'method' => 'POST',
+            'action' => 'post/return-addresses',
+            'auth'   => $this->clicksend_auth,
+            'body'   => [
+                'address_name'        => $invoice->user_name,
+                'address_line_1'      => $invoice->user_address_1,
+                'address_line_2'      => $invoice->user_address_2,
+                'address_postal_code' => $invoice->user_zip,
+                'address_city'        => $invoice->user_city,
+                'address_state'       => $invoice->user_state,
+                'address_country'     => $invoice->user_country,
+            ],
+        ]);
 
             if ($response['error']) {
                 return;

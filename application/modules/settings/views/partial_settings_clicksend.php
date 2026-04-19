@@ -52,9 +52,10 @@
                             <label for="clicksend_api_key">
                                 <?php _trans('clicksend_api_key'); ?>
                             </label>
-                            <input type="text" name="settings[clicksend_api_key]" id="clicksend_api_key"
+                            <input type="password" name="settings[clicksend_api_key]" id="clicksend_api_key"
                                 class="form-control"
-                                value="<?php echo get_setting('clicksend_api_key', '', true); ?>">
+                                placeholder="<?php _trans('api_key_placeholder'); ?>"
+                                autocomplete="new-password">
                         </div>
                         
                         <div class="form-group">
