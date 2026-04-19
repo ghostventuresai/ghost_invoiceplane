@@ -49,8 +49,7 @@ class Admin_Controller extends User_Controller
     }
 
     /**
-
-            * Check if setup wizard is properly disabled and warn admins if not.
+     * Check if setup wizard is properly disabled and warn admins if not.
      * This security check helps detect misconfigurations that could allow
      * unauthorized access to the setup wizard.
      */
