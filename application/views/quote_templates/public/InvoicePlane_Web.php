@@ -78,73 +78,93 @@
             <div class="row">
                 <div class="col-xs-12 col-md-6 col-lg-5">
 
-                    <h4><?php _htmlsc($quote->user_company ?: $quote->user_name); ?></h4>
-                    <p><?php
-            if ($quote->user_vat_id) {
-                echo lang('vat_id_short') . ': ' . htmlsc($quote->user_vat_id) . '<br>';
-            }
-if ($quote->user_tax_code) {
-    echo lang('tax_code_short') . ': ' . htmlsc($quote->user_tax_code) . '<br>';
-}
-if ($quote->user_address_1) {
-    echo htmlsc($quote->user_address_1) . '<br>';
-}
-if ($quote->user_address_2) {
-    echo htmlsc($quote->user_address_2) . '<br>';
-}
-if ($quote->user_city) {
-    echo htmlsc($quote->user_city) . ' ';
-}
-if ($quote->user_state) {
-    echo htmlsc($quote->user_state) . ' ';
-}
-if ($quote->user_zip) {
-    echo htmlsc($quote->user_zip) . '<br>';
-}
-if ($quote->user_phone) {
-    _trans('phone_abbr');
-    echo ': ' . htmlsc($quote->user_phone) . '<br>';
-}
-if ($quote->user_fax) {
-    _trans('fax_abbr');
-    echo ': ' . htmlsc($quote->user_fax);
-}
-?></p>
+                    <h4><?php _htmlsc(format_client($quote)); ?></h4>
+                    <p>
+                        <?php
+                        if ($quote->user_vat_id) {
+                            echo lang('vat_id_short') . ': ' . htmlsc($quote->user_vat_id) . '<br>';
+                        }
+                        if ($quote->user_tax_code) {
+                            echo lang('tax_code_short') . ': ' . htmlsc($quote->user_tax_code) . '<br>';
+                        }
+                        if ($quote->user_address_1) {
+                            echo htmlsc($quote->user_address_1) . '<br>';
+                        }
+                        if ($quote->user_address_2) {
+                            echo htmlsc($quote->user_address_2) . '<br>';
+                        }
+
+                        if ($quote->user_city || $quote->user_state || $quote->user_zip) {
+                            if (is_zip_before_city($quote->user_country)) {
+                                echo $quote->user_zip ? htmlsc($quote->user_zip) . ' ' : '';
+                                echo $quote->user_city ? htmlsc($quote->user_city) . ' ' : '';
+                            } else {
+                                echo $quote->user_city ? htmlsc($quote->user_city) . ' ' : '';
+                                echo $quote->user_zip ? htmlsc($quote->user_zip) . ' ' : '';
+                            }
+
+                            if ($quote->user_state) {
+                                echo htmlsc($quote->user_state);
+                            }
+                            echo '<br>';
+                        }
+
+                        if ($quote->user_phone) {
+                            _trans('phone_abbr');
+                            echo ': ' . htmlsc($quote->user_phone) . '<br>';
+                        }
+                        if ($quote->user_fax) {
+                            _trans('fax_abbr');
+                            echo ': ' . htmlsc($quote->user_fax);
+                        }
+                        ?>
+                    </p>
 
                 </div>
                 <div class="col-lg-2"></div>
                 <div class="col-xs-12 col-md-6 col-lg-5 text-right">
 
                     <h4><?php _htmlsc($quote->client_name); ?></h4>
-                    <p><?php
-if ($quote->client_vat_id) {
-    _trans('vat_id_short');
-    echo ': ' . htmlsc($quote->client_vat_id) . '<br>';
-}
-if ($quote->client_tax_code) {
-    _trans('tax_code_short');
-    echo ': ' . htmlsc($quote->client_tax_code) . '<br>';
-}
-if ($quote->client_address_1) {
-    echo htmlsc($quote->client_address_1) . '<br>';
-}
-if ($quote->client_address_2) {
-    echo htmlsc($quote->client_address_2) . '<br>';
-}
-if ($quote->client_city) {
-    echo htmlsc($quote->client_city) . ' ';
-}
-if ($quote->client_state) {
-    echo htmlsc($quote->client_state) . ' ';
-}
-if ($quote->client_zip) {
-    echo htmlsc($quote->client_zip) . '<br>';
-}
-if ($quote->client_phone) {
-    _trans('phone_abbr');
-    echo ': ' . htmlsc($quote->client_phone) . '<br>';
-}
-?></p>
+                    <p>
+                        <?php
+                        if ($quote->client_vat_id) {
+                            _trans('vat_id_short');
+                            echo ': ' . htmlsc($quote->client_vat_id) . '<br>';
+                        }
+                        if ($quote->client_tax_code) {
+                            _trans('tax_code_short');
+                            echo ': ' . htmlsc($quote->client_tax_code) . '<br>';
+                        }
+                        if ($quote->client_address_1) {
+                            echo htmlsc($quote->client_address_1) . '<br>';
+                        }
+                        if ($quote->client_address_2) {
+                            echo htmlsc($quote->client_address_2) . '<br>';
+                        }
+
+                        if ($quote->client_city || $quote->client_state || $quote->client_zip) {
+                            if (is_zip_before_city($quote->client_country)) {
+                                // Europäisch: PLZ Ort
+                                echo $quote->client_zip ? htmlsc($quote->client_zip) . ' ' : '';
+                                echo $quote->client_city ? htmlsc($quote->client_city) . ' ' : '';
+                            } else {
+                                // International: Ort PLZ
+                                echo $quote->client_city ? htmlsc($quote->client_city) . ' ' : '';
+                                echo $quote->client_zip ? htmlsc($quote->client_zip) . ' ' : '';
+                            }
+
+                            if ($quote->client_state) {
+                                echo htmlsc($quote->client_state);
+                            }
+                            echo '<br>';
+                        }
+
+                        if ($quote->client_phone) {
+                            _trans('phone_abbr');
+                            echo ': ' . htmlsc($quote->client_phone) . '<br>';
+                        }
+                        ?>
+                    </p>
 
                     <br>
 
