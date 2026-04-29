@@ -6,6 +6,7 @@ use Import;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\AbstractTestCase;
 use Tests\Concerns\InteractsWithDatabase;
 
 /**
@@ -14,7 +15,6 @@ use Tests\Concerns\InteractsWithDatabase;
  * Tests AJAX requests for settings operations.
  */
 #[CoversClass(Import::class)]
-#[CoversClass(Tests\Feature\Core\ImportController::class)]
 
 class ImportControllerTest extends AbstractTestCase
 {
@@ -31,7 +31,7 @@ class ImportControllerTest extends AbstractTestCase
         $user = $this->seedModel('User');
 
         /* Act */
-        $response = $this->actingAs($user)->get(route('import.index'));
+        $response = $this->actingAs($user)->get('/import/index');
 
         /* Assert */
         $response->assertOk();

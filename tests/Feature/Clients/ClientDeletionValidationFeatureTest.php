@@ -7,6 +7,7 @@ use Modules\Crm\Models\Client;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\AbstractTestCase;
 use Tests\Concerns\InteractsWithDatabase;
 
 /**
@@ -37,10 +38,10 @@ class ClientDeletionValidationFeatureTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->post(route('clients.delete', ['client_id' => $client->client_id]));
+        $response = $this->post('/clients/delete/' . (int) $client->client_id);
 
         /* Assert */
-        $response->assertRedirect(route('clients.index'));
+        $response->assertRedirect('/clients');
         $response->assertSessionHas('alert_success');
 
         $this->assertDatabaseMissing('ip_clients', [
@@ -65,10 +66,10 @@ class ClientDeletionValidationFeatureTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->post(route('clients.delete', ['client_id' => $client->client_id]));
+        $response = $this->post('/clients/delete/' . (int) $client->client_id);
 
         /* Assert */
-        $response->assertRedirect(route('clients.index'));
+        $response->assertRedirect('/clients');
         $response->assertSessionHas('alert_error');
 
         $this->assertDatabaseHas('ip_clients', [
@@ -93,10 +94,10 @@ class ClientDeletionValidationFeatureTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->post(route('clients.delete', ['client_id' => $client->client_id]));
+        $response = $this->post('/clients/delete/' . (int) $client->client_id);
 
         /* Assert */
-        $response->assertRedirect(route('clients.index'));
+        $response->assertRedirect('/clients');
         $response->assertSessionHas('alert_error');
 
         $this->assertDatabaseHas('ip_clients', [
@@ -121,10 +122,10 @@ class ClientDeletionValidationFeatureTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->post(route('clients.delete', ['client_id' => $client->client_id]));
+        $response = $this->post('/clients/delete/' . (int) $client->client_id);
 
         /* Assert */
-        $response->assertRedirect(route('clients.index'));
+        $response->assertRedirect('/clients');
         $response->assertSessionHas('alert_error');
 
         $this->assertDatabaseHas('ip_clients', [
@@ -149,10 +150,10 @@ class ClientDeletionValidationFeatureTest extends AbstractTestCase
         $this->seedModel('Project', ['client_id' => $client->client_id]);
 
         /* Act */
-        $response = $this->post(route('clients.delete', ['client_id' => $client->client_id]));
+        $response = $this->post('/clients/delete/' . (int) $client->client_id);
 
         /* Assert */
-        $response->assertRedirect(route('clients.index'));
+        $response->assertRedirect('/clients');
         $response->assertSessionHas('alert_error');
 
         $this->assertDatabaseHas('ip_clients', ['client_id' => $client->client_id]);
@@ -171,10 +172,10 @@ class ClientDeletionValidationFeatureTest extends AbstractTestCase
         $invalidId = -1;
 
         /* Act */
-        $response = $this->post(route('clients.delete', ['client_id' => $invalidId]));
+        $response = $this->post('/clients/delete/' . $invalidId);
 
         /* Assert */
-        $response->assertRedirect(route('clients.index'));
+        $response->assertRedirect('/clients');
         $response->assertSessionHas('alert_error');
     }
 
@@ -191,10 +192,10 @@ class ClientDeletionValidationFeatureTest extends AbstractTestCase
         $nonexistentId = 99999;
 
         /* Act */
-        $response = $this->post(route('clients.delete', ['client_id' => $nonexistentId]));
+        $response = $this->post('/clients/delete/' . $nonexistentId);
 
         /* Assert */
-        $response->assertRedirect(route('clients.index'));
+        $response->assertRedirect('/clients');
         $response->assertSessionHas('alert_error');
     }
 
@@ -214,7 +215,7 @@ class ClientDeletionValidationFeatureTest extends AbstractTestCase
         $quote   = $this->seedModel('Quote', ['client_id' => $client->client_id]);
 
         // Initially cannot delete
-        $response1 = $this->post(route('clients.delete', ['client_id' => $client->client_id]));
+        $response1 = $this->post('/clients/delete/' . (int) $client->client_id);
         $response1->assertSessionHas('alert_error');
 
         // Remove related records
@@ -222,10 +223,10 @@ class ClientDeletionValidationFeatureTest extends AbstractTestCase
         $quote->delete();
 
         /* Act */
-        $response2 = $this->post(route('clients.delete', ['client_id' => $client->client_id]));
+        $response2 = $this->post('/clients/delete/' . (int) $client->client_id);
 
         /* Assert */
-        $response2->assertRedirect(route('clients.index'));
+        $response2->assertRedirect('/clients');
         $response2->assertSessionHas('alert_success');
         $this->assertDatabaseMissing('ip_clients', ['client_id' => $client->client_id]);
     }

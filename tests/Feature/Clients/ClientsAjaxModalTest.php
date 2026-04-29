@@ -7,6 +7,7 @@ use Modules\Crm\Models\Client;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\AbstractTestCase;
 use Tests\Concerns\InteractsWithDatabase;
 
 /**
@@ -39,7 +40,7 @@ class ClientsAjaxModalTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('crm.ajax.modal_client_lookup'));
+        $response = $this->get('/crm/ajax/modal_client_lookup');
 
         /* Assert */
         $response->assertOk();
@@ -68,7 +69,7 @@ class ClientsAjaxModalTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('crm.ajax.modal_client_lookup'));
+        $response = $this->get('/crm/ajax/modal_client_lookup');
 
         /* Assert */
         $clients = $response->viewData('clients');
@@ -87,10 +88,10 @@ class ClientsAjaxModalTest extends AbstractTestCase
     public function it_requires_authentication_for_modal_client_lookup(): void
     {
         /* Act */
-        $response = $this->get(route('crm.ajax.modal_client_lookup'));
+        $response = $this->get('/crm/ajax/modal_client_lookup');
 
         /* Assert */
-        $response->assertRedirect(route('sessions.login'));
+        $response->assertRedirect('/sessions/login');
     }
 
     /**
@@ -107,7 +108,7 @@ class ClientsAjaxModalTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('crm.ajax.modal_client_lookup'));
+        $response = $this->get('/crm/ajax/modal_client_lookup');
 
         /* Assert */
         $response->assertOk();
@@ -131,7 +132,7 @@ class ClientsAjaxModalTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('crm.ajax.modal_client_lookup'));
+        $response = $this->get('/crm/ajax/modal_client_lookup');
 
         /* Assert */
         $response->assertOk();
@@ -154,7 +155,7 @@ class ClientsAjaxModalTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('crm.ajax.modal_client_lookup'));
+        $response = $this->get('/crm/ajax/modal_client_lookup');
 
         /* Assert */
         $response->assertOk();

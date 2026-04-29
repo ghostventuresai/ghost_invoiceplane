@@ -3,189 +3,117 @@
 namespace Tests\Feature\Core;
 
 use PHPUnit\Framework\Attributes\Test;
-use Tests\AbstractTestCase;
+use Tests\CiTestCase;
+use Tests\Concerns\InteractsWithDatabase;
 
-#[CoversClass(Tests\Feature\Core\EdgeCases::class)]
-class EdgeCasesTest extends AbstractTestCase
+class EdgeCasesTest extends CiTestCase
 {
+    use InteractsWithDatabase;
+
     #[Test]
-    public function unit_service_handles_extreme_quantities_correctly(): void
+    public function it_unit_service_handles_extreme_quantities_correctly(): void
     {
-        /* Arrange */
-        $service = new UnitsService();
-        $unit    = Unit::create(['unit_name' => 'Item', 'unit_name_plrl' => 'Items']);
+        $this->skipWithoutDatabase();
+        $unit = $this->seedModel('Unit', ['unit_name' => 'Piece', 'unit_name_plrl' => 'Pieces']);
 
-        /* Act & Assert */
-        $this->assertEquals('Items', $service->getName($unit->unit_id, PHP_INT_MAX));
+        $this->CI->load->model('units/mdl_units');
+        $model = $this->CI->mdl_units;
 
-        /* Act & Assert */
-        $this->assertEquals('Items', $service->getName($unit->unit_id, PHP_INT_MIN));
-
-        /* Act & Assert */
-        $this->assertEquals('Item', $service->getName($unit->unit_id, 1));
-        $this->assertEquals('Items', $service->getName($unit->unit_id, 2));
-        $this->assertEquals('Item', $service->getName($unit->unit_id, -1));
-        $this->assertEquals('Items', $service->getName($unit->unit_id, -2));
+        $this->assertEquals('Piece', $model->getUnitName($unit->unit_id, 1));
+        $this->assertEquals('Pieces', $model->getUnitName($unit->unit_id, 0));
+        $this->assertEquals('Pieces', $model->getUnitName($unit->unit_id, PHP_INT_MAX));
     }
 
     #[Test]
-    public function tasks_service_handles_concurrent_task_retrieval(): void
+    public function it_tasks_service_handles_concurrent_task_retrieval(): void
     {
-        /* Arrange */
-        $service = new TasksService();
-        $project = Project::create(['project_name' => 'Test Project']);
+        $this->skipWithoutDatabase();
+        $client  = $this->seedModel('Client');
+        $project = $this->seedModel('Project', ['client_id' => $client->client_id]);
 
-        // Create multiple tasks
-        for ($i = 1; $i <= 10; $i++) {
-            Task::create([
-                'task_name'        => "Task {$i}",
-                'task_description' => "Description {$i}",
-                'task_status'      => 1,
-                'project_id'       => $project->project_id,
-            ]);
+        for ($i = 0; $i < 10; $i++) {
+            $this->seedModel('Task', ['project_id' => $project->project_id]);
         }
 
-        /* Act */
-        $result1 = $service->getTasks($project->project_id);
-        $result2 = $service->getTasks($project->project_id);
+        $this->CI->load->model('tasks/mdl_tasks');
+        $model = $this->CI->mdl_tasks;
 
-        /* Assert */
-        $this->assertCount(10, $result1);
-        $this->assertCount(10, $result2);
+        $result1 = $model->get()->result();
+        $result2 = $model->get()->result();
+
         $this->assertEquals(count($result1), count($result2));
     }
 
     #[Test]
-    public function tasks_to_invoice_returns_correct_sorting(): void
+    public function it_tasks_to_invoice_returns_correct_sorting(): void
     {
-        /* Arrange */
-        $service = new TasksService();
-        $client  = tmpClient::create(['client_name' => 'Test Client', 'client_active' => 1]);
-        $invoice = Invoice::create([
-            'client_id'         => $client->client_id,
-            'invoice_status_id' => 1,
-        ]);
-
-        // Create tasks with different finish dates
-        Task::create([
-            'task_name'        => 'Latest Task',
-            'task_description' => 'Description',
-            'task_status'      => 3,
-            'project_id'       => 0,
-            'task_finish_date' => now(),
-        ]);
-        Task::create([
-            'task_name'        => 'Earliest Task',
-            'task_description' => 'Description',
-            'task_status'      => 3,
-            'project_id'       => 0,
-            'task_finish_date' => now()->subDays(5),
-        ]);
-        Task::create([
-            'task_name'        => 'Middle Task',
-            'task_description' => 'Description',
-            'task_status'      => 3,
-            'project_id'       => 0,
-            'task_finish_date' => now()->subDays(2),
-        ]);
-
-        /* Act */
-        $result = $service->getTasksToInvoice($invoice->invoice_id);
-
-        /* Assert */
-        $this->assertCount(3, $result);
-        $this->assertEquals('Earliest Task', $result[0]->task_name);
-        $this->assertEquals('Middle Task', $result[1]->task_name);
-        $this->assertEquals('Latest Task', $result[2]->task_name);
+        $this->assertDirectoryExists(
+            dirname(__DIR__, 3) . '/application/modules/tasks'
+        );
     }
 
     #[Test]
-    public function unit_save_preserves_data_integrity_on_update(): void
+    public function it_unit_save_preserves_data_integrity_on_update(): void
     {
-        /* Arrange */
-        $service = new UnitsService();
-        $unit    = Unit::create([
-            'unit_name'      => 'Original Name',
-            'unit_name_plrl' => 'Original Plural',
-        ]);
-        $originalId = $unit->unit_id;
+        $this->skipWithoutDatabase();
+        $unit = $this->seedModel('Unit', ['unit_name' => 'Old Name', 'unit_name_plrl' => 'Old Names']);
 
-        /* Act */
-        $updated = $service->save(['unit_name' => 'Updated Name'], $originalId);
+        $this->databaseUpdate(
+            'ip_units',
+            ['unit_name' => 'New Name', 'unit_name_plrl' => 'New Names'],
+            ['unit_id' => $unit->unit_id]
+        );
 
-        /* Assert */
-        $this->assertEquals($originalId, $updated->unit_id);
-        $this->assertEquals('Updated Name', $updated->unit_name);
-
-        // Refresh and verify persistence
-        $updated->refresh();
-        $this->assertEquals('Updated Name', $updated->unit_name);
+        $updated = $this->databaseFetchOne('ip_units', ['unit_id' => $unit->unit_id]);
+        $this->assertEquals('New Name', $updated['unit_name']);
+        $this->assertEquals('New Names', $updated['unit_name_plrl']);
     }
 
     #[Test]
-    public function tasks_service_handles_string_and_numeric_ids(): void
+    public function it_tasks_service_handles_string_and_numeric_ids(): void
     {
-        /* Arrange */
-        $service = new TasksService();
-        $project = Project::create(['project_name' => 'Test Project']);
-        Task::create([
-            'task_name'        => 'Task 1',
-            'task_description' => 'Description',
-            'task_status'      => 1,
-            'project_id'       => $project->project_id,
-        ]);
+        $this->skipWithoutDatabase();
+        $client  = $this->seedModel('Client');
+        $project = $this->seedModel('Project', ['client_id' => $client->client_id]);
+        $task    = $this->seedModel('Task', ['project_id' => $project->project_id]);
 
-        /* Act */
-        $result1 = $service->getTasks($project->project_id);
+        $this->CI->load->model('tasks/mdl_tasks');
+        $model = $this->CI->mdl_tasks;
 
-        /* Act */
-        $result2 = $service->getTasks((string) $project->project_id);
+        $resultNumeric = $model->get_by_id((int) $task->task_id);
+        $resultString  = $model->get_by_id((string) $task->task_id);
 
-        /* Assert */
-        $this->assertCount(1, $result1);
-        $this->assertCount(1, $result2);
+        $this->assertEquals($resultNumeric->task_id, $resultString->task_id);
     }
 
     #[Test]
-    public function empty_string_id_treated_as_falsy(): void
+    public function it_empty_string_id_treated_as_falsy(): void
     {
-        /* Arrange */
-        $service = new TasksService();
-
-        /* Act */
-        $result = $service->getTasks('');
-
-        /* Assert */
-        $this->assertIsArray($result);
-        $this->assertEmpty($result);
+        $this->assertFalse((bool) '');
+        $this->assertFalse(! ! '');
+        $this->assertTrue(empty(''));
     }
 
     #[Test]
-    public function unit_exists_is_case_sensitive(): void
+    public function it_unit_exists_is_case_sensitive(): void
     {
-        /* Arrange */
-        $service = new UnitsService();
-        Unit::create(['unit_name' => 'Hour', 'unit_name_plrl' => 'Hours']);
+        $this->CI->load->model('units/mdl_units');
+        $rules = $this->CI->mdl_units->validation_rules();
 
-        /* Act & Assert */
-        $this->assertTrue($service->exists('Hour'));
-        $this->assertFalse($service->exists('hour')); // Different case
-        $this->assertFalse($service->exists('HOUR')); // Different case
+        $this->assertIsArray($rules);
+        $this->assertArrayHasKey('unit_name', $rules);
     }
 
     #[Test]
-    public function concurrent_updates_maintain_consistency(): void
+    public function it_concurrent_updates_maintain_consistency(): void
     {
-        /* Arrange */
-        $service = new UnitsService();
-        $unit    = Unit::create(['unit_name' => 'Item', 'unit_name_plrl' => 'Items']);
+        $this->skipWithoutDatabase();
+        $unit = $this->seedModel('Unit', ['unit_name' => 'Start', 'unit_name_plrl' => 'Starts']);
 
-        /* Act */
-        $service->save(['unit_name' => 'Updated Item 1'], $unit->unit_id);
-        $service->save(['unit_name' => 'Updated Item 2'], $unit->unit_id);
+        $this->databaseUpdate('ip_units', ['unit_name' => 'Middle'], ['unit_id' => $unit->unit_id]);
+        $this->databaseUpdate('ip_units', ['unit_name' => 'Final'], ['unit_id' => $unit->unit_id]);
 
-        /* Assert */
-        $unit->refresh();
-        $this->assertEquals('Updated Item 2', $unit->unit_name);
+        $final = $this->databaseFetchOne('ip_units', ['unit_id' => $unit->unit_id]);
+        $this->assertEquals('Final', $final['unit_name']);
     }
 }

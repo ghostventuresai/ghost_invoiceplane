@@ -3,6 +3,7 @@
 namespace Tests\Regression;
 
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\AbstractTestCase;
 
 /**
@@ -33,6 +34,7 @@ class UpgradeRegressionTest extends AbstractTestCase
         $this->actingAsAdmin();
     }
 
+    #[Test]
     public function it_produces_unchanged_output_for_the_invoices_index_after_an_upgrade(): void
     {
         $response = $this->get('/invoices');
@@ -42,6 +44,7 @@ class UpgradeRegressionTest extends AbstractTestCase
         $this->assertResponseMatchesSnapshot($response, 'upgrade__invoices_index');
     }
 
+    #[Test]
     public function it_produces_unchanged_output_for_the_clients_index_after_an_upgrade(): void
     {
         $response = $this->get('/clients');
@@ -51,6 +54,7 @@ class UpgradeRegressionTest extends AbstractTestCase
         $this->assertResponseMatchesSnapshot($response, 'upgrade__clients_index');
     }
 
+    #[Test]
     public function it_produces_unchanged_output_for_the_payments_index_after_an_upgrade(): void
     {
         $response = $this->get('/payments');
@@ -60,6 +64,7 @@ class UpgradeRegressionTest extends AbstractTestCase
         $this->assertResponseMatchesSnapshot($response, 'upgrade__payments_index');
     }
 
+    #[Test]
     public function it_produces_unchanged_output_for_the_integrations_index_after_an_upgrade(): void
     {
         $response = $this->get('/integrations');
@@ -69,6 +74,7 @@ class UpgradeRegressionTest extends AbstractTestCase
         $this->assertResponseMatchesSnapshot($response, 'upgrade__integrations_index');
     }
 
+    #[Test]
     public function it_produces_unchanged_output_for_the_quotes_index_after_an_upgrade(): void
     {
         $response = $this->get('/quotes');
@@ -78,6 +84,7 @@ class UpgradeRegressionTest extends AbstractTestCase
         $this->assertResponseMatchesSnapshot($response, 'upgrade__quotes_index');
     }
 
+    #[Test]
     public function it_produces_unchanged_output_for_the_products_index_after_an_upgrade(): void
     {
         $response = $this->get('/products');
@@ -87,6 +94,7 @@ class UpgradeRegressionTest extends AbstractTestCase
         $this->assertResponseMatchesSnapshot($response, 'upgrade__products_index');
     }
 
+    #[Test]
     public function it_produces_unchanged_output_for_the_dashboard_after_an_upgrade(): void
     {
         $response = $this->get('/dashboard');
@@ -96,6 +104,7 @@ class UpgradeRegressionTest extends AbstractTestCase
         $this->assertResponseMatchesSnapshot($response, 'upgrade__dashboard');
     }
 
+    #[Test]
     public function it_detects_a_routing_regression_if_mx_router_stops_resolving_integrations(): void
     {
         $response = $this->get('/integrations');
@@ -116,6 +125,7 @@ class UpgradeRegressionTest extends AbstractTestCase
         );
     }
 
+    #[Test]
     public function it_detects_a_loader_regression_if_namespaced_models_stop_binding(): void
     {
         $response = $this->get('/clients');

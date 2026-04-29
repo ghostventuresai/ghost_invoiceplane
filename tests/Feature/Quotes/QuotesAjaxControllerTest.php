@@ -67,7 +67,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('quotes.ajax.save'), $payload);
+        $response = $this->post('/quotes/ajax/save', $payload);
 
         /* Assert */
         $response->assertOk();
@@ -107,7 +107,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('quotes.ajax.save'), $payload);
+        $response = $this->post('/quotes/ajax/save', $payload);
 
         /* Assert */
         $response->assertOk();
@@ -158,7 +158,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('quotes.ajax.save'), $payload);
+        $response = $this->post('/quotes/ajax/save', $payload);
 
         /* Assert */
         $response->assertOk();
@@ -206,7 +206,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('quotes.ajax.save'), $payload);
+        $response = $this->post('/quotes/ajax/save', $payload);
 
         /* Assert */
         $response->assertOk();
@@ -248,7 +248,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('quotes.ajax.save_tax_rate'), $payload);
+        $response = $this->post('/quotes/ajax/save_quote_tax_rate', $payload);
 
         /* Assert */
         $response->assertOk();
@@ -287,7 +287,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
         /* Act */
         $this->actingAs($user);
         $response = $this->post(
-            route('quotes.ajax.delete_item', ['quoteId' => $quote->quote_id]),
+            '/quotes/ajax/delete_item/' . $quote->quote_id,
             $payload
         );
 
@@ -322,7 +322,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
         /* Act */
         $this->actingAs($user);
         $response = $this->post(
-            route('quotes.ajax.delete_item', ['quoteId' => 99999]),
+            '/quotes/ajax/delete_item/99999',
             $payload
         );
 
@@ -349,7 +349,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('quotes.ajax.get_item', ['item_id' => $item->item_id]));
+        $response = $this->get('/quotes/ajax/get_item?item_id=' . $item->item_id);
 
         /* Assert */
         $response->assertOk();
@@ -369,7 +369,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('quotes.ajax.get_item', ['item_id' => 99999]));
+        $response = $this->get('/quotes/ajax/get_item?item_id=99999');
 
         /* Assert */
         $response->assertOk();
@@ -418,7 +418,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('quotes.ajax.copy'), $payload);
+        $response = $this->post('/quotes/ajax/copy_quote', $payload);
 
         /* Assert */
         $response->assertOk();
@@ -462,7 +462,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('quotes.ajax.change_user'), $payload);
+        $response = $this->post('/quotes/ajax/change_user', $payload);
 
         /* Assert */
         $response->assertOk();
@@ -503,7 +503,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('quotes.ajax.change_user'), $payload);
+        $response = $this->post('/quotes/ajax/change_user', $payload);
 
         /* Assert */
         $response->assertOk();
@@ -542,7 +542,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('quotes.ajax.change_client'), $payload);
+        $response = $this->post('/quotes/ajax/change_client', $payload);
 
         /* Assert */
         $response->assertOk();
@@ -586,7 +586,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('quotes.ajax.create'), $payload);
+        $response = $this->post('/quotes/ajax/create', $payload);
 
         /* Assert */
         $response->assertOk();
@@ -653,7 +653,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('quotes.ajax.quote_to_invoice'), $payload);
+        $response = $this->post('/quotes/ajax/quote_to_invoice', $payload);
 
         /* Assert */
         $response->assertOk();
@@ -688,6 +688,17 @@ class QuotesAjaxControllerTest extends AbstractTestCase
         $quote        = $this->seedModel('Quote', ['client_id' => $client->client_id, 'quote_status_id' => 1]);
         $invoiceGroup = $this->seedModel('InvoiceGroup');
 
+        /**
+         * Payload:
+         * {
+         *     "quote_id": 1,
+         *     "client_id": 1,
+         *     "user_id": 1,
+         *     "invoice_date_created": "2024-01-01",
+         *     "invoice_group_id": 1,
+         *     "invoice_change_client": 0
+         * }
+         */
         $payload = [
             'quote_id'              => $quote->quote_id,
             'client_id'             => $client->client_id,
@@ -699,7 +710,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('quotes.ajax.quote_to_invoice'), $payload);
+        $response = $this->post('/quotes/ajax/quote_to_invoice', $payload);
 
         /* Assert */
         $response->assertOk();
@@ -725,7 +736,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('quotes.modal.copy', ['quote_id' => $quote->quote_id]));
+        $response = $this->get('/quotes/ajax/modal_copy_quote?quote_id=' . $quote->quote_id);
 
         /* Assert */
         $response->assertOk();
@@ -749,7 +760,7 @@ class QuotesAjaxControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('quotes.modal.create'));
+        $response = $this->get('/quotes/ajax/modal_create_quote');
 
         /* Assert */
         $response->assertOk();
@@ -757,4 +768,292 @@ class QuotesAjaxControllerTest extends AbstractTestCase
         $response->assertViewHas('clients');
         $response->assertViewHas('users');
     }
+
+
+    // Migrated from BckpQuotesAjaxControllerTest.php
+    #[Test]
+    public function it_saves_quote_item(): void
+    {
+        $this->skipWithoutDatabase();
+        $user  = $this->seedModel('User');
+        $quote = $this->seedModel('Quote');
+
+        $this->actingAs($user);
+        /**
+         * Payload:
+         * {
+         *     "quote_id": 1,
+         *     "quote_date_created": 1,
+         *     "quote_date_expires": 1,
+         *     "items": 1
+         * }
+         */
+        $response = $this->post('/quotes/ajax/save', [
+            'quote_id'           => $quote->quote_id,
+            'quote_date_created' => date('Y-m-d'),
+            'quote_date_expires' => date('Y-m-d', strtotime('+30 days')),
+            'items'              => json_encode([
+                ['item_name' => 'Test Item', 'item_quantity' => 1, 'item_price' => 10.00, 'item_order' => 1],
+            ]),
+        ]);
+
+        $this->assertNotEquals(500, $response->statusCode());
+        $this->assertDatabaseHas('ip_quotes', ['quote_id' => $quote->quote_id]);
+    }
+
+    #[Test]
+    public function it_saves_quote_tax_rate(): void
+    {
+        $this->skipWithoutDatabase();
+        $user    = $this->seedModel('User');
+        $quote   = $this->seedModel('Quote');
+        $taxRate = $this->seedModel('TaxRate');
+
+        $this->actingAs($user);
+        /**
+         * Payload:
+         * {
+         *     "quote_id": 1,
+         *     "tax_rate_id": 1
+         * }
+         */
+        $response = $this->post('/quotes/ajax/save_quote_tax_rate', [
+            'quote_id'    => $quote->quote_id,
+            'tax_rate_id' => $taxRate->tax_rate_id,
+        ]);
+
+        $this->assertNotEquals(500, $response->statusCode());
+    }
+
+    #[Test]
+    public function it_deletes_quote_item(): void
+    {
+        $this->skipWithoutDatabase();
+        $user  = $this->seedModel('User');
+        $quote = $this->seedModel('Quote');
+        $item  = $this->seedModel('QuoteItem', ['quote_id' => $quote->quote_id]);
+
+        $this->actingAs($user);
+        $response = $this->get('/quotes/ajax/delete_item/' . $item->item_id);
+
+        $this->assertNotEquals(500, $response->statusCode());
+        $this->assertDatabaseMissing('ip_quote_items', ['item_id' => $item->item_id]);
+    }
+
+    #[Test]
+    public function it_gets_quote_item(): void
+    {
+        $this->skipWithoutDatabase();
+        $user  = $this->seedModel('User');
+        $quote = $this->seedModel('Quote');
+        $item  = $this->seedModel('QuoteItem', ['quote_id' => $quote->quote_id]);
+
+        $this->actingAs($user);
+        $response = $this->get('/quotes/ajax/get_item?item_id=' . $item->item_id);
+
+        $this->assertNotEquals(500, $response->statusCode());
+        $this->assertTrue(
+            $response->statusCode() === 200 || $response->isRedirect(),
+            'Expected 200 or redirect for get_item endpoint.'
+        );
+    }
+
+    #[Test]
+    public function it_displays_copy_quote_modal(): void
+    {
+        $this->skipWithoutDatabase();
+        $user  = $this->seedModel('User');
+        $quote = $this->seedModel('Quote');
+
+        $this->actingAs($user);
+        $response = $this->get('/quotes/ajax/modal_copy_quote?quote_id=' . $quote->quote_id);
+
+        $this->assertNotEquals(500, $response->statusCode());
+    }
+
+    #[Test]
+    public function it_copies_quote(): void
+    {
+        $this->skipWithoutDatabase();
+        $user   = $this->seedModel('User');
+        $client = $this->seedModel('Client');
+        $quote  = $this->seedModel('Quote', ['client_id' => $client->client_id]);
+
+        $this->actingAs($user);
+        /**
+         * Payload:
+         * {
+         *     "quote_id": 1,
+         *     "client_id": 1,
+         *     "user_id": 1,
+         *     "quote_date_created": 1
+         * }
+         */
+        $response = $this->post('/quotes/ajax/copy_quote', [
+            'quote_id'           => $quote->quote_id,
+            'client_id'          => $client->client_id,
+            'user_id'            => $user->user_id,
+            'quote_date_created' => date('Y-m-d'),
+        ]);
+
+        $this->assertNotEquals(500, $response->statusCode());
+    }
+
+    #[Test]
+    public function it_displays_change_user_modal(): void
+    {
+        $this->skipWithoutDatabase();
+        $user  = $this->seedModel('User');
+        $quote = $this->seedModel('Quote');
+
+        $this->actingAs($user);
+        $response = $this->get('/quotes/ajax/modal_change_user?quote_id=' . $quote->quote_id);
+
+        $this->assertNotEquals(500, $response->statusCode());
+    }
+
+    #[Test]
+    public function it_changes_quote_user(): void
+    {
+        $this->skipWithoutDatabase();
+        $user  = $this->seedModel('User');
+        $quote = $this->seedModel('Quote');
+
+        $this->actingAs($user);
+        /**
+         * Payload:
+         * {
+         *     "quote_id": 1,
+         *     "user_id": 1
+         * }
+         */
+        $response = $this->post('/quotes/ajax/change_user', [
+            'quote_id' => $quote->quote_id,
+            'user_id'  => $user->user_id,
+        ]);
+
+        $this->assertNotEquals(500, $response->statusCode());
+    }
+
+    #[Test]
+    public function it_displays_change_client_modal(): void
+    {
+        $this->skipWithoutDatabase();
+        $user  = $this->seedModel('User');
+        $quote = $this->seedModel('Quote');
+
+        $this->actingAs($user);
+        $response = $this->get('/quotes/ajax/modal_change_client?quote_id=' . $quote->quote_id);
+
+        $this->assertNotEquals(500, $response->statusCode());
+    }
+
+    #[Test]
+    public function it_changes_quote_client(): void
+    {
+        $this->skipWithoutDatabase();
+        $user      = $this->seedModel('User');
+        $newClient = $this->seedModel('Client');
+        $quote     = $this->seedModel('Quote');
+
+        $this->actingAs($user);
+        /**
+         * Payload:
+         * {
+         *     "quote_id": 1,
+         *     "client_id": 1
+         * }
+         */
+        $response = $this->post('/quotes/ajax/change_client', [
+            'quote_id'  => $quote->quote_id,
+            'client_id' => $newClient->client_id,
+        ]);
+
+        $this->assertNotEquals(500, $response->statusCode());
+    }
+
+    #[Test]
+    public function it_displays_create_quote_modal(): void
+    {
+        $this->skipWithoutDatabase();
+        $user = $this->seedModel('User');
+
+        $this->actingAs($user);
+        $response = $this->get('/quotes/ajax/modal_create_quote');
+
+        $this->assertNotEquals(500, $response->statusCode());
+    }
+
+    #[Test]
+    public function it_creates_quote(): void
+    {
+        $this->skipWithoutDatabase();
+        $user   = $this->seedModel('User');
+        $client = $this->seedModel('Client');
+
+        $this->actingAs($user);
+        /**
+         * Payload:
+         * {
+         *     "client_id": 1,
+         *     "user_id": 1,
+         *     "quote_date_created": 1
+         * }
+         */
+        $response = $this->post('/quotes/ajax/create', [
+            'client_id'          => $client->client_id,
+            'user_id'            => $user->user_id,
+            'quote_date_created' => date('Y-m-d'),
+        ]);
+
+        $this->assertNotEquals(500, $response->statusCode());
+        $this->assertDatabaseHas('ip_quotes', ['client_id' => $client->client_id]);
+    }
+
+    #[Test]
+    public function it_displays_quote_to_invoice_modal(): void
+    {
+        $this->skipWithoutDatabase();
+        $user  = $this->seedModel('User');
+        $quote = $this->seedModel('Quote');
+
+        $this->actingAs($user);
+        $response = $this->get('/quotes/ajax/modal_quote_to_invoice/' . $quote->quote_id);
+
+        $this->assertNotEquals(500, $response->statusCode());
+    }
+
+    #[Test]
+    public function it_converts_quote_to_invoice(): void
+    {
+        $this->skipWithoutDatabase();
+        $user         = $this->seedModel('User');
+        $client       = $this->seedModel('Client');
+        $quote        = $this->seedModel('Quote', ['client_id' => $client->client_id]);
+        $invoiceGroup = $this->seedModel('InvoiceGroup');
+
+        $this->actingAs($user);
+        /**
+         * Payload:
+         * {
+         *     "quote_id": 1,
+         *     "client_id": 1,
+         *     "user_id": 1,
+         *     "invoice_date_created": 1,
+         *     "invoice_group_id": 1,
+         *     "invoice_change_client": 0
+         * }
+         */
+        $response = $this->post('/quotes/ajax/quote_to_invoice', [
+            'quote_id'              => $quote->quote_id,
+            'client_id'             => $client->client_id,
+            'user_id'               => $user->user_id,
+            'invoice_date_created'  => date('Y-m-d'),
+            'invoice_group_id'      => $invoiceGroup->invoice_group_id,
+            'invoice_change_client' => 0,
+        ]);
+
+        $this->assertNotEquals(500, $response->statusCode());
+    }
+
 }

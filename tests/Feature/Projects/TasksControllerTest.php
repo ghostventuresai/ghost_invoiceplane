@@ -34,7 +34,7 @@ class TasksControllerTest extends AbstractTestCase
         $task = $this->seedModel('Task');
 
         /* Act */
-        $response = $this->get(route('tasks.index'));
+        $response = $this->get('/tasks/index');
 
         /* Assert */
         $response->assertOk();
@@ -56,7 +56,7 @@ class TasksControllerTest extends AbstractTestCase
     public function it_displays_task_create_form(): void
     {
         /* Act */
-        $response = $this->get(route('tasks.form'));
+        $response = $this->get('/tasks/form');
 
         /* Assert */
         $response->assertOk();
@@ -96,10 +96,10 @@ class TasksControllerTest extends AbstractTestCase
         ];
 
         /* Act */
-        $response = $this->post(route('tasks.form'), $taskData);
+        $response = $this->post('/tasks/form', $taskData);
 
         /* Assert */
-        $response->assertRedirect(route('tasks.index'));
+        $response->assertRedirect('/tasks/index');
         $response->assertSessionHas('alert_success');
 
         /* Verify task was created in database */
@@ -127,7 +127,7 @@ class TasksControllerTest extends AbstractTestCase
         ];
 
         /* Act */
-        $response = $this->post(route('tasks.form'), $taskData);
+        $response = $this->post('/tasks/form', $taskData);
 
         /* Assert */
         $response->assertSessionHasErrors(['task_name']);
@@ -144,7 +144,7 @@ class TasksControllerTest extends AbstractTestCase
         $task = $this->seedModel('Task');
 
         /* Act */
-        $response = $this->get(route('tasks.form', ['task_id' => $task->task_id]));
+        $response = $this->get('/tasks/form/' . ($task->task_id));
 
         /* Assert */
         $response->assertOk();
@@ -182,10 +182,10 @@ class TasksControllerTest extends AbstractTestCase
         ];
 
         /* Act */
-        $response = $this->post(route('tasks.form', ['task_id' => $task->task_id]), $updateData);
+        $response = $this->post('/tasks/form/' . ($task->task_id), $updateData);
 
         /* Assert */
-        $response->assertRedirect(route('tasks.index'));
+        $response->assertRedirect('/tasks/index');
         $response->assertSessionHas('alert_success');
 
         /* Verify task was updated */
@@ -206,10 +206,10 @@ class TasksControllerTest extends AbstractTestCase
         $task = $this->seedModel('Task');
 
         /* Act */
-        $response = $this->delete(route('tasks.destroy', ['task' => $task->task_id]));
+        $response = $this->delete('/tasks/destroy/' . ($task->task_id));
 
         /* Assert */
-        $response->assertRedirect(route('tasks.index'));
+        $response->assertRedirect('/tasks/index');
         $response->assertSessionHas('alert_success');
 
         /* Verify task was deleted */
@@ -238,10 +238,10 @@ class TasksControllerTest extends AbstractTestCase
         ];
 
         /* Act */
-        $response = $this->post(route('tasks.form'), $taskData);
+        $response = $this->post('/tasks/form', $taskData);
 
         /* Assert */
-        $response->assertRedirect(route('tasks.index'));
+        $response->assertRedirect('/tasks/index');
 
         /* Verify task was created without project */
         $this->assertDatabaseHas('ip_tasks', [
@@ -260,13 +260,20 @@ class TasksControllerTest extends AbstractTestCase
     public function it_fails_to_create_task_with_empty_name(): void
     {
         /* Arrange */
+        /**
+         * Payload:
+         * {
+         *     "task_name": "",
+         *     "task_status": 1
+         * }
+         */
         $taskData = [
             'task_name'   => '', // Empty name
             'task_status' => 1,
         ];
 
         /* Act */
-        $response = $this->post(route('tasks.form'), $taskData);
+        $response = $this->post('/tasks/form', $taskData);
 
         /* Assert */
         $response->assertSessionHasErrors(['task_name']);
@@ -280,6 +287,13 @@ class TasksControllerTest extends AbstractTestCase
     public function it_handles_special_characters_in_task_name(): void
     {
         /* Arrange */
+        /**
+         * Payload:
+         * {
+         *     "task_name": "Task <img src=x onerror=alert('xss')> Name",
+         *     "task_status": 1
+         * }
+         */
         $taskData = [
             'task_name'   => "Task <img src=x onerror=alert('xss')> Name",
             'task_status' => 1,
@@ -287,17 +301,18 @@ class TasksControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('tasks.form'), $taskData);
+        $response = $this->post('/tasks/form', $taskData);
 
         /* Assert */
-        $response->assertRedirect(route('tasks.index'));
+        $response->assertRedirect('/tasks/index');
 
         /* Verify XSS is prevented - use database assertion instead of static model call */
         $this->assertDatabaseHas('ip_tasks', [
             'task_status' => 1,
         ]);
         // Additional check: task name should contain safe content
-        $tasks = \Illuminate\Support\Facades\DB::table('ip_tasks')
+        $tasks = // TODO: InvoicePlane is not using Laravel - need to use CI3 database instead
+        \Illuminate\Support\Facades\DB::table('ip_tasks')
             ->where('task_status', 1)
             ->orderBy('task_id', 'desc')
             ->first();
@@ -313,13 +328,20 @@ class TasksControllerTest extends AbstractTestCase
     public function it_fails_to_create_task_with_invalid_status(): void
     {
         /* Arrange */
+        /**
+         * Payload:
+         * {
+         *     "task_name": "Test Task",
+         *     "task_status": 999
+         * }
+         */
         $taskData = [
             'task_name'   => 'Test Task',
             'task_status' => 999, // Invalid status
         ];
 
         /* Act */
-        $response = $this->post(route('tasks.form'), $taskData);
+        $response = $this->post('/tasks/form', $taskData);
 
         /* Assert */
         $response->assertSessionHasErrors(['task_status']);
@@ -333,6 +355,14 @@ class TasksControllerTest extends AbstractTestCase
     public function it_fails_to_create_task_with_nonexistent_project(): void
     {
         /* Arrange */
+        /**
+         * Payload:
+         * {
+         *     "task_name": "Test Task",
+         *     "project_id": 99999,
+         *     "task_status": 1
+         * }
+         */
         $taskData = [
             'task_name'   => 'Test Task',
             'project_id'  => 99999, // Non-existent project
@@ -340,7 +370,7 @@ class TasksControllerTest extends AbstractTestCase
         ];
 
         /* Act */
-        $response = $this->post(route('tasks.form'), $taskData);
+        $response = $this->post('/tasks/form', $taskData);
 
         /* Assert */
         $response->assertSessionHasErrors(['project_id']);
@@ -357,7 +387,7 @@ class TasksControllerTest extends AbstractTestCase
         $nonexistentId = 99999;
 
         /* Act */
-        $response = $this->get(route('tasks.form', ['task_id' => $nonexistentId]));
+        $response = $this->get('/tasks/form/' . ($nonexistentId));
 
         /* Assert */
         $response->assertNotFound();
@@ -373,13 +403,20 @@ class TasksControllerTest extends AbstractTestCase
         /* Arrange */
         $task = $this->seedModel('Task');
 
+        /**
+         * Payload:
+         * {
+         *     "task_name": "Updated Task",
+         *     "task_finish_date": "invalid-date"
+         * }
+         */
         $updateData = [
             'task_name'        => 'Updated Task',
             'task_finish_date' => 'invalid-date', // Invalid date format
         ];
 
         /* Act */
-        $response = $this->post(route('tasks.form', ['task_id' => $task->task_id]), $updateData);
+        $response = $this->post('/tasks/form/' . ($task->task_id), $updateData);
 
         /* Assert */
         $response->assertSessionHasErrors(['task_finish_date']);
@@ -400,6 +437,14 @@ class TasksControllerTest extends AbstractTestCase
             'project_id' => $project1->project_id,
         ]);
 
+        /**
+         * Payload:
+         * {
+         *     "task_name": 1,
+         *     "project_id": 1,
+         *     "task_status": 1
+         * }
+         */
         $updateData = [
             'task_name'   => $task->task_name,
             'project_id'  => $project2->project_id,
@@ -407,10 +452,10 @@ class TasksControllerTest extends AbstractTestCase
         ];
 
         /* Act */
-        $response = $this->post(route('tasks.form', ['task_id' => $task->task_id]), $updateData);
+        $response = $this->post('/tasks/form/' . ($task->task_id), $updateData);
 
         /* Assert */
-        $response->assertRedirect(route('tasks.index'));
+        $response->assertRedirect('/tasks/index');
 
         /* Verify task is now assigned to project2 */
         $this->assertDatabaseHas('ip_tasks', [
@@ -432,6 +477,14 @@ class TasksControllerTest extends AbstractTestCase
             'project_id' => $project->project_id,
         ]);
 
+        /**
+         * Payload:
+         * {
+         *     "task_name": 1,
+         *     "project_id": null,
+         *     "task_status": 1
+         * }
+         */
         $updateData = [
             'task_name'   => $task->task_name,
             'project_id'  => null, // Unassign from project
@@ -439,10 +492,10 @@ class TasksControllerTest extends AbstractTestCase
         ];
 
         /* Act */
-        $response = $this->post(route('tasks.form', ['task_id' => $task->task_id]), $updateData);
+        $response = $this->post('/tasks/form/' . ($task->task_id), $updateData);
 
         /* Assert */
-        $response->assertRedirect(route('tasks.index'));
+        $response->assertRedirect('/tasks/index');
 
         /* Verify task is no longer assigned to project */
         $this->assertDatabaseHas('ip_tasks', [
@@ -472,7 +525,7 @@ class TasksControllerTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->get(route('tasks.by-project', ['project' => $project1->project_id]));
+        $response = $this->get('/tasks/by-project/' . ($project1->project_id));
 
         /* Assert */
         $response->assertOk();
@@ -496,7 +549,7 @@ class TasksControllerTest extends AbstractTestCase
         Task::query()->delete();
 
         /* Act */
-        $response = $this->get(route('tasks.index'));
+        $response = $this->get('/tasks/index');
 
         /* Assert */
         $response->assertOk();
@@ -518,7 +571,7 @@ class TasksControllerTest extends AbstractTestCase
         $nonexistentId = 99999;
 
         /* Act */
-        $response = $this->delete(route('tasks.destroy', ['task' => $nonexistentId]));
+        $response = $this->delete('/tasks/destroy/' . ($nonexistentId));
 
         /* Assert */
         // Should either return 404 or redirect with error
@@ -540,16 +593,23 @@ class TasksControllerTest extends AbstractTestCase
             'task_finish_date' => '2025-12-01',
         ]);
 
+        /**
+         * Payload:
+         * {
+         *     "task_name": 1,
+         *     "task_finish_date": "2025-12-31"
+         * }
+         */
         $updateData = [
             'task_name'        => $task->task_name,
             'task_finish_date' => '2025-12-31',
         ];
 
         /* Act */
-        $response = $this->post(route('tasks.form', ['task_id' => $task->task_id]), $updateData);
+        $response = $this->post('/tasks/form/' . ($task->task_id), $updateData);
 
         /* Assert */
-        $response->assertRedirect(route('tasks.index'));
+        $response->assertRedirect('/tasks/index');
 
         /* Verify finish date was updated */
         $this->assertDatabaseHas('ip_tasks', [
@@ -570,16 +630,23 @@ class TasksControllerTest extends AbstractTestCase
             'task_status' => 1, // Not started
         ]);
 
+        /**
+         * Payload:
+         * {
+         *     "task_name": 1,
+         *     "task_status": 3
+         * }
+         */
         $updateData = [
             'task_name'   => $task->task_name,
             'task_status' => 3, // Complete
         ];
 
         /* Act */
-        $response = $this->post(route('tasks.form', ['task_id' => $task->task_id]), $updateData);
+        $response = $this->post('/tasks/form/' . ($task->task_id), $updateData);
 
         /* Assert */
-        $response->assertRedirect(route('tasks.index'));
+        $response->assertRedirect('/tasks/index');
 
         /* Verify status was updated */
         $this->assertDatabaseHas('ip_tasks', [
@@ -602,6 +669,12 @@ class TasksControllerTest extends AbstractTestCase
             'task_status'      => 1,
         ]);
 
+        /**
+         * Payload:
+         * {
+         *     "task_name": "Updated Name"
+         * }
+         */
         $updateData = [
             'task_name' => 'Updated Name',
             // Not updating description or status
@@ -609,10 +682,10 @@ class TasksControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('tasks.form', ['task_id' => $task->task_id]), $updateData);
+        $response = $this->post('/tasks/form/' . ($task->task_id), $updateData);
 
         /* Assert */
-        $response->assertRedirect(route('tasks.index'));
+        $response->assertRedirect('/tasks/index');
 
         /* Verify only name was updated - use database assertions */
         $this->assertDatabaseHas('ip_tasks', [

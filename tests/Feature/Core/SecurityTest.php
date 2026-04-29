@@ -22,9 +22,9 @@ class SecurityTest extends AbstractTestCase
     #[Test]
     public function it_prevents_unauthorized_access_to_admin_routes(): void
     {
-        $response = $this->get(route('dashboard.index'));
+        $response = $this->get('/dashboard/index');
 
-        $response->assertRedirect(route('sessions.login'));
+        $response->assertRedirect('/sessions/login');
     }
 
     #[Test]
@@ -32,7 +32,7 @@ class SecurityTest extends AbstractTestCase
     {
         $this->actingAs($this->user);
 
-        $response = $this->get(route('dashboard.index'));
+        $response = $this->get('/dashboard/index');
 
         $response->assertSuccessful();
     }
@@ -43,6 +43,15 @@ class SecurityTest extends AbstractTestCase
         $this->actingAs($this->user);
         $client = $this->seedModel('tmpClient');
 
+        /**
+         * Payload:
+         * {
+         *     "client_id": 1,
+         *     "invoice_notes": "<script>alert(\"XSS\")</script>",
+         *     "invoice_date_created": 1,
+         *     "invoice_date_due": 1
+         * }
+         */
         $maliciousData = [
             'client_id'            => $client->client_id,
             'invoice_notes'        => '<script>alert("XSS")</script>',
@@ -50,7 +59,7 @@ class SecurityTest extends AbstractTestCase
             'invoice_date_due'     => now()->addDays(30)->format('Y-m-d'),
         ];
 
-        $response = $this->post(route('invoices.form'), $maliciousData);
+        $response = $this->post('/invoices/form', $maliciousData);
 
         // Input should be filtered
         $this->assertDatabaseMissing('ip_invoices', [
@@ -66,7 +75,7 @@ class SecurityTest extends AbstractTestCase
 
         $sqlInjection = "' OR '1'='1";
 
-        $response = $this->get(route('clients.ajax.nameQuery', ['query' => $sqlInjection]));
+        $response = $this->get('/clients/ajax/nameQuery/' . rawurlencode($sqlInjection));
 
         $response->assertSuccessful();
         // Should not return all clients or cause error
@@ -77,7 +86,14 @@ class SecurityTest extends AbstractTestCase
     {
         $this->actingAs($this->user);
 
-        $response = $this->post(route('clients.form'), [
+        /**
+         * Payload:
+         * {
+         *     "client_name": "Test Client",
+         *     "client_email": "test@example.com"
+         * }
+         */
+        $response = $this->post('/clients/form', [
             'client_name'  => 'Test Client',
             'client_email' => 'test@example.com',
         ], [
@@ -92,7 +108,7 @@ class SecurityTest extends AbstractTestCase
     {
         $this->actingAs($this->user);
 
-        $response = $this->get(route('invoices.download', ['invoice' => '../../etc/passwd']));
+        $response = $this->get('/invoices/download/' . ('../../etc/passwd'));
 
         $response->assertNotFound();
     }
@@ -105,7 +121,7 @@ class SecurityTest extends AbstractTestCase
 
         $invoice = $this->seedModel('Invoice');
 
-        $response = $this->delete(route('invoices.delete', ['invoice_id' => $invoice->invoice_id]));
+        $response = $this->delete('/invoices/delete/' . ($invoice->invoice_id));
 
         // Guest users should not be able to delete invoices
         $response->assertStatus(403);
@@ -135,8 +151,16 @@ class SecurityTest extends AbstractTestCase
         ]);
 
         // Attempt multiple failed logins
+        /**
+         * Payload:
+         * {
+         *     "btn_login": true,
+         *     "email": "test@example.com",
+         *     "password": "wrongpassword"
+         * }
+         */
         for ($i = 0; $i < 11; $i++) {
-            $this->post(route('sessions.login'), [
+            $this->post('/sessions/login', [
                 'btn_login' => true,
                 'email'     => 'test@example.com',
                 'password'  => 'wrongpassword',
@@ -154,7 +178,14 @@ class SecurityTest extends AbstractTestCase
     {
         $this->actingAs($this->user);
 
-        $response = $this->post(route('clients.form'), [
+        /**
+         * Payload:
+         * {
+         *     "client_name": "Test Client",
+         *     "client_email": "not-an-email"
+         * }
+         */
+        $response = $this->post('/clients/form', [
             'client_name'  => 'Test Client',
             'client_email' => 'not-an-email',
         ]);
@@ -167,7 +198,16 @@ class SecurityTest extends AbstractTestCase
     {
         $this->actingAs($this->user);
 
-        $response = $this->post(route('clients.form'), [
+        /**
+         * Payload:
+         * {
+         *     "client_name": "Test Client",
+         *     "client_email": "test@example.com",
+         *     "user_type": 1,
+         *     "user_active": 1
+         * }
+         */
+        $response = $this->post('/clients/form', [
             'client_name'  => 'Test Client',
             'client_email' => 'test@example.com',
             'user_type'    => 1, // Attempt to set privileged field

@@ -20,6 +20,15 @@ class TaskDeletionValidationFeatureTest extends AbstractTestCase
 {
     use InteractsWithDatabase;
 
+    private $model;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        get_instance()->load->model('tasks/mdl_tasks');
+        $this->model = get_instance()->mdl_tasks;
+    }
+
     /**
      * Test that task without invoice assignment can be deleted via HTTP.
      */
@@ -37,10 +46,10 @@ class TaskDeletionValidationFeatureTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->post(route('tasks.delete', ['task_id' => $task->task_id]));
+        $response = $this->post('/tasks/delete/' . ($task->task_id));
 
         /* Assert */
-        $response->assertRedirect(route('tasks.index'));
+        $response->assertRedirect('/tasks/index');
         $response->assertSessionHas('alert_success');
 
         // Verify task was actually deleted
@@ -68,10 +77,10 @@ class TaskDeletionValidationFeatureTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->post(route('tasks.delete', ['task_id' => $task->task_id]));
+        $response = $this->post('/tasks/delete/' . ($task->task_id));
 
         /* Assert */
-        $response->assertRedirect(route('tasks.index'));
+        $response->assertRedirect('/tasks/index');
         $response->assertSessionHas('alert_error');
 
         // Verify task still exists in database
@@ -98,10 +107,10 @@ class TaskDeletionValidationFeatureTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->post(route('tasks.delete', ['task_id' => $task->task_id]));
+        $response = $this->post('/tasks/delete/' . ($task->task_id));
 
         /* Assert */
-        $response->assertRedirect(route('tasks.index'));
+        $response->assertRedirect('/tasks/index');
         $response->assertSessionHas('alert_success');
         $this->assertDatabaseMissing('ip_tasks', ['task_id' => $task->task_id]);
     }
@@ -134,10 +143,10 @@ class TaskDeletionValidationFeatureTest extends AbstractTestCase
             ]);
 
             /* Act */
-            $response = $this->post(route('tasks.delete', ['task_id' => $task->task_id]));
+            $response = $this->post('/tasks/delete/' . ($task->task_id));
 
             /* Assert */
-            $response->assertRedirect(route('tasks.index'));
+            $response->assertRedirect('/tasks/index');
             $response->assertSessionHas('alert_error');
             $this->assertDatabaseHas('ip_tasks', [
                 'task_id'    => $task->task_id,
@@ -159,10 +168,10 @@ class TaskDeletionValidationFeatureTest extends AbstractTestCase
         $invalidId = -1;
 
         /* Act */
-        $response = $this->post(route('tasks.delete', ['task_id' => $invalidId]));
+        $response = $this->post('/tasks/delete/' . ($invalidId));
 
         /* Assert */
-        $response->assertRedirect(route('tasks.index'));
+        $response->assertRedirect('/tasks/index');
         $response->assertSessionHas('alert_error');
     }
 
@@ -179,10 +188,10 @@ class TaskDeletionValidationFeatureTest extends AbstractTestCase
         $nonexistentId = 99999;
 
         /* Act */
-        $response = $this->post(route('tasks.delete', ['task_id' => $nonexistentId]));
+        $response = $this->post('/tasks/delete/' . ($nonexistentId));
 
         /* Assert */
-        $response->assertRedirect(route('tasks.index'));
+        $response->assertRedirect('/tasks/index');
         $response->assertSessionHas('alert_error');
     }
 
@@ -203,7 +212,7 @@ class TaskDeletionValidationFeatureTest extends AbstractTestCase
         ]);
 
         // Initially cannot delete
-        $response1 = $this->post(route('tasks.delete', ['task_id' => $task->task_id]));
+        $response1 = $this->post('/tasks/delete/' . ($task->task_id));
         $response1->assertSessionHas('alert_error');
 
         // Remove invoice reference
@@ -211,10 +220,10 @@ class TaskDeletionValidationFeatureTest extends AbstractTestCase
         $task->save();
 
         /* Act */
-        $response2 = $this->post(route('tasks.delete', ['task_id' => $task->task_id]));
+        $response2 = $this->post('/tasks/delete/' . ($task->task_id));
 
         /* Assert */
-        $response2->assertRedirect(route('tasks.index'));
+        $response2->assertRedirect('/tasks/index');
         $response2->assertSessionHas('alert_success');
         $this->assertDatabaseMissing('ip_tasks', ['task_id' => $task->task_id]);
     }
@@ -237,9 +246,9 @@ class TaskDeletionValidationFeatureTest extends AbstractTestCase
 
         /* Act & Assert */
         foreach ($tasks as $task) {
-            $response = $this->post(route('tasks.delete', ['task_id' => $task->task_id]));
+            $response = $this->post('/tasks/delete/' . ($task->task_id));
 
-            $response->assertRedirect(route('tasks.index'));
+            $response->assertRedirect('/tasks/index');
             $response->assertSessionHas('alert_error');
             $this->assertDatabaseHas('ip_tasks', ['task_id' => $task->task_id]);
         }
@@ -261,9 +270,9 @@ class TaskDeletionValidationFeatureTest extends AbstractTestCase
 
         /* Act & Assert */
         foreach ($tasks as $task) {
-            $response = $this->post(route('tasks.delete', ['task_id' => $task->task_id]));
+            $response = $this->post('/tasks/delete/' . ($task->task_id));
 
-            $response->assertRedirect(route('tasks.index'));
+            $response->assertRedirect('/tasks/index');
             $response->assertSessionHas('alert_success');
             $this->assertDatabaseMissing('ip_tasks', ['task_id' => $task->task_id]);
         }
@@ -285,8 +294,8 @@ class TaskDeletionValidationFeatureTest extends AbstractTestCase
         $nonDeletableTask = $this->seedModel('Task', ['invoice_id' => $invoice->invoice_id]);
 
         /* Act */
-        $response1 = $this->post(route('tasks.delete', ['task_id' => $deletableTask->task_id]));
-        $response2 = $this->post(route('tasks.delete', ['task_id' => $nonDeletableTask->task_id]));
+        $response1 = $this->post('/tasks/delete/' . ($deletableTask->task_id));
+        $response2 = $this->post('/tasks/delete/' . ($nonDeletableTask->task_id));
 
         /* Assert */
         // Deletable task deleted
@@ -297,4 +306,128 @@ class TaskDeletionValidationFeatureTest extends AbstractTestCase
         $response2->assertSessionHas('alert_error');
         $this->assertDatabaseHas('ip_tasks', ['task_id' => $nonDeletableTask->task_id]);
     }
+
+
+    // Migrated from BckpTaskDeletionValidationTest.php
+    #[Test]
+    public function it_allows_deletion_of_task_not_assigned_to_invoice(): void
+    {
+        /* Arrange */
+        $task = $this->seedModel('Task', [
+            'task_name'   => 'Unassigned Task',
+            'invoice_id'  => null, // Not assigned to any invoice
+            'task_status' => 1,
+        ]);
+
+        /* Act */
+        $canDelete  = $this->model->canDelete($task->task_id);
+        $isAssigned = $this->model->isAssignedToInvoice($task->task_id);
+
+        /* Assert */
+        $this->assertTrue($canDelete, 'Task without invoice assignment should be deletable');
+        $this->assertFalse($isAssigned, 'Task should not be marked as assigned');
+    }
+
+    #[Test]
+    public function it_correctly_identifies_task_invoice_assignment(): void
+    {
+        /* Arrange */
+        $invoice = $this->seedModel('Invoice');
+
+        $assignedTask = $this->seedModel('Task', [
+            'invoice_id' => $invoice->invoice_id,
+        ]);
+
+        $unassignedTask = $this->seedModel('Task', [
+            'invoice_id' => null,
+        ]);
+
+        /* Act */
+        $assignedIsAssigned   = $this->model->isAssignedToInvoice($assignedTask->task_id);
+        $unassignedIsAssigned = $this->model->isAssignedToInvoice($unassignedTask->task_id);
+
+        /* Assert */
+        $this->assertTrue($assignedIsAssigned, 'Assigned task should return true');
+        $this->assertFalse($unassignedIsAssigned, 'Unassigned task should return false');
+    }
+
+    #[Test]
+    public function it_returns_true_for_nonexistent_task(): void
+    {
+        /* Arrange */
+        $nonexistentId = 99999;
+
+        /* Act */
+        $canDelete  = $this->model->canDelete($nonexistentId);
+        $isAssigned = $this->model->isAssignedToInvoice($nonexistentId);
+
+        /* Assert */
+        $this->assertTrue($canDelete, 'Non-existent task should return true for canDelete');
+        $this->assertFalse($isAssigned, 'Non-existent task should return false for isAssigned');
+    }
+
+    #[Test]
+    public function it_prevents_deletion_regardless_of_task_status(): void
+    {
+        /* Arrange */
+        $invoice = $this->seedModel('Invoice');
+
+        // Create tasks with different statuses but all assigned to invoice
+        $statuses = [1, 2, 3, 4]; // Not Started, In Progress, Complete, On Hold
+
+        foreach ($statuses as $status) {
+            $task = $this->seedModel('Task', [
+                'task_status' => $status,
+                'invoice_id'  => $invoice->invoice_id,
+            ]);
+
+            /* Act */
+            $canDelete = $this->model->canDelete($task->task_id);
+
+            /* Assert */
+            $this->assertFalse(
+                $canDelete,
+                "Task with status {$status} assigned to invoice should not be deletable"
+            );
+        }
+    }
+
+    #[Test]
+    public function it_allows_deletion_of_completed_task_without_invoice(): void
+    {
+        /* Arrange */
+        $task = $this->seedModel('Task', [
+            'task_status' => 3, // Complete
+            'invoice_id'  => null, // Not assigned
+        ]);
+
+        /* Act */
+        $canDelete = $this->model->canDelete($task->task_id);
+
+        /* Assert */
+        $this->assertTrue($canDelete, 'Completed task without invoice should be deletable');
+    }
+
+    #[Test]
+    public function it_prevents_deletion_of_all_tasks_assigned_to_same_invoice(): void
+    {
+        /* Arrange */
+        $invoice = $this->seedModel('Invoice');
+
+        // Create multiple tasks assigned to same invoice
+        $tasks = $this->seedModelMany('Task', 3, [
+            'invoice_id' => $invoice->invoice_id,
+        ]);
+
+        /* Act & Assert */
+        foreach ($tasks as $task) {
+            $canDelete = $this->model->canDelete($task->task_id);
+            $this->assertFalse(
+                $canDelete,
+                'Each task assigned to invoice should not be deletable'
+            );
+        }
+    }
+
+
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Clients;
 
+use PHPUnit\Framework\Attributes\Test;
 use Tests\AbstractTestCase;
 
 #[CoversClass(Tests\Feature\Clients\ClientsFeature::class)]
@@ -13,17 +14,19 @@ class ClientsFeatureTest extends AbstractTestCase
         $this->actingAsAdmin();
     }
 
+    #[Test]
     public function it_renders_the_clients_index_page_with_a_200_status(): void
     {
-        $response = $this->get('/clients');
+        $response = $this->get('/clients/status/active');
 
         $this->assertResponseStatusCode($response, 200);
         $this->assertResponseHasNoPhpErrors($response);
     }
 
+    #[Test]
     public function it_includes_a_html_document_structure_on_the_clients_index(): void
     {
-        $response = $this->get('/clients');
+        $response = $this->get('/clients/status/active');
 
         $this->assertResponseBodyContains($response, '<html');
         $this->assertResponseBodyContains($response, '</html>');
@@ -35,6 +38,7 @@ class ClientsFeatureTest extends AbstractTestCase
         );
     }
 
+    #[Test]
     public function it_redirects_an_unauthenticated_visitor_away_from_the_client_list(): void
     {
         $this->actingAsGuest();
@@ -50,18 +54,26 @@ class ClientsFeatureTest extends AbstractTestCase
         );
     }
 
+    #[Test]
     public function it_renders_the_create_client_form(): void
     {
-        $response = $this->get('/clients/create');
+        $response = $this->get('/clients/form');
 
         $this->assertResponseStatusCode($response, 200);
         $this->assertResponseBodyContains($response, '<form');
         $this->assertResponseHasNoPhpErrors($response);
     }
 
+    #[Test]
     public function it_rejects_a_post_to_create_client_with_missing_required_fields(): void
     {
-        $response = $this->post('/clients/create', [
+        /**
+         * Payload:
+         * {
+         *     "client_name": ""
+         * }
+         */
+        $response = $this->post('/clients/form', [
             'client_name' => '',
         ]);
 
@@ -74,7 +86,7 @@ class ClientsFeatureTest extends AbstractTestCase
         );
 
         $isRedirectBack = $response->isRedirect()
-            && str_contains((string) $response->redirectUrl(), 'clients/create');
+            && str_contains((string) $response->redirectUrl(), 'clients/form');
 
         $isRerenderWithError = $response->statusCode() === 200
             && (
@@ -89,9 +101,10 @@ class ClientsFeatureTest extends AbstractTestCase
         );
     }
 
+    #[Test]
     public function it_renders_the_view_page_for_a_seeded_client(): void
     {
-        $clientId = $this->seedClient(['client_name' => 'Regression Client']);
+        $clientId = $this->seedModel('Client', ['client_name' => 'Regression Client'])->client_id;
 
         $response = $this->get('/clients/view/' . $clientId);
 
@@ -107,6 +120,7 @@ class ClientsFeatureTest extends AbstractTestCase
         );
     }
 
+    #[Test]
     public function it_returns_a_non_200_or_redirect_for_a_nonexistent_client_id(): void
     {
         $response = $this->get('/clients/view/999999999');
@@ -125,33 +139,36 @@ class ClientsFeatureTest extends AbstractTestCase
         );
     }
 
+    #[Test]
     public function it_shows_client_name_in_the_edit_form_for_an_existing_client(): void
     {
-        $clientId = $this->seedClient(['client_name' => 'Editable Corp']);
+        $clientId = $this->seedModel('Client', ['client_name' => 'Editable Corp'])->client_id;
 
-        $response = $this->get('/clients/edit/' . $clientId);
+        $response = $this->get('/clients/form/' . $clientId);
 
         $this->assertResponseStatusCode($response, 200);
         $this->assertResponseBodyContains($response, 'Editable Corp');
         $this->assertResponseBodyContains($response, '<form');
     }
 
+    #[Test]
     public function it_does_not_render_php_errors_when_listing_multiple_clients(): void
     {
-        $this->seedClient(['client_name' => 'Alpha Ltd']);
-        $this->seedClient(['client_name' => 'Beta GmbH']);
-        $this->seedClient(['client_name' => 'Gamma BV']);
+        $this->seedModel('Client', ['client_name' => 'Alpha Ltd']);
+        $this->seedModel('Client', ['client_name' => 'Beta GmbH']);
+        $this->seedModel('Client', ['client_name' => 'Gamma BV']);
 
-        $response = $this->get('/clients');
+        $response = $this->get('/clients/status/active');
 
         $this->assertResponseHasNoPhpErrors($response);
         $this->assertResponseStatusCode($response, 200);
     }
 
+    #[Test]
     public function it_produces_identical_bodies_for_two_consecutive_client_list_requests(): void
     {
-        $first  = $this->get('/clients');
-        $second = $this->get('/clients');
+        $first  = $this->get('/clients/status/active');
+        $second = $this->get('/clients/status/active');
 
         self::assertSame(
             $first->statusCode(),

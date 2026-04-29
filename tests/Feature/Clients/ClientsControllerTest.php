@@ -8,6 +8,7 @@ use Modules\Crm\Models\Client;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\AbstractTestCase;
 use Tests\Concerns\InteractsWithDatabase;
 
 /**
@@ -35,10 +36,10 @@ class ClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('clients.index'));
+        $response = $this->get('/clients');
 
         /* Assert */
-        $response->assertRedirect(route('clients.status', ['status' => 'active']));
+        $response->assertRedirect('/clients/status/active');
     }
 
     /**
@@ -56,7 +57,7 @@ class ClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('clients.status', ['status' => 'active']));
+        $response = $this->get('/clients/status/active');
 
         /* Assert */
         $response->assertOk();
@@ -84,7 +85,7 @@ class ClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('clients.status', ['status' => 'inactive']));
+        $response = $this->get('/clients/status/inactive');
 
         /* Assert */
         $response->assertOk();
@@ -112,7 +113,7 @@ class ClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('clients.status', ['status' => 'all']));
+        $response = $this->get('/clients/status/all');
 
         /* Assert */
         $response->assertOk();
@@ -137,7 +138,7 @@ class ClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('clients.status', ['status' => 'active']));
+        $response = $this->get('/clients/status/active');
 
         /* Assert */
         $response->assertOk();
@@ -158,7 +159,7 @@ class ClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('clients.form'));
+        $response = $this->get('/clients/form');
 
         /* Assert */
         $response->assertOk();
@@ -195,10 +196,10 @@ class ClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('clients.form'), $clientData);
+        $response = $this->post('/clients/form', $clientData);
 
         /* Assert */
-        $response->assertRedirect(route('clients.index'));
+        $response->assertRedirect('/clients');
         $response->assertSessionHas('alert_success');
 
         $this->assertDatabaseHas('ip_clients', [
@@ -220,7 +221,7 @@ class ClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('clients.form', ['client_id' => $client->client_id]));
+        $response = $this->get('/clients/form/' . (int) $client->client_id);
 
         /* Assert */
         $response->assertOk();
@@ -261,10 +262,10 @@ class ClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('clients.form', ['client_id' => $client->client_id]), $updateData);
+        $response = $this->post('/clients/form/' . (int) $client->client_id, $updateData);
 
         /* Assert */
-        $response->assertRedirect(route('clients.index'));
+        $response->assertRedirect('/clients');
         $response->assertSessionHas('alert_success');
 
         $this->assertDatabaseHas('ip_clients', [
@@ -286,10 +287,10 @@ class ClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->delete(route('clients.destroy', $client));
+        $response = $this->delete('/clients/delete/' . (int) $client->client_id);
 
         /* Assert */
-        $response->assertRedirect(route('clients.index'));
+        $response->assertRedirect('/clients');
         $response->assertSessionHas('alert_success');
 
         $this->assertDatabaseMissing('ip_clients', [
@@ -312,7 +313,7 @@ class ClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('clients.status', ['status' => 'active']));
+        $response = $this->get('/clients/status/active');
 
         /* Assert */
         $response->assertOk();

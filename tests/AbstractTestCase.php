@@ -30,7 +30,7 @@ abstract class AbstractTestCase extends PhpUnitTestCase
         $this->sessionData = [];
     }
 
-    protected function actingAs(object|array $user): void
+    protected function actingAs(object|array $user): static
     {
         $data = is_array($user) ? $user : get_object_vars($user);
 
@@ -42,6 +42,8 @@ abstract class AbstractTestCase extends PhpUnitTestCase
             'user_company'  => (string) ($data['user_company'] ?? 'Test Company'),
             'user_language' => (string) ($data['user_language'] ?? 'system'),
         ];
+
+        return $this;
     }
 
     protected function request(string $method, string $uri, array $query = [], array $post = []): HttpResponse
@@ -130,6 +132,22 @@ abstract class AbstractTestCase extends PhpUnitTestCase
     {
         self::assertGreaterThanOrEqual(200, $response->statusCode());
         self::assertLessThan(300, $response->statusCode());
+    }
+
+
+    protected function assertOk(HttpResponse $response): void
+    {
+        $this->assertResponseOk($response);
+    }
+
+    protected function assertRedirectTo(HttpResponse $response, string $expectedUrl): void
+    {
+        $this->assertResponseRedirectTo($response, $expectedUrl);
+    }
+
+    protected function assertJsonKey(HttpResponse $response, string $key): void
+    {
+        self::assertArrayHasKey($key, $response->json());
     }
 
     protected function assertResponseRedirectTo(HttpResponse $response, string $expectedUrl): void

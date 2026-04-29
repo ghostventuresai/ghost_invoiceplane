@@ -18,7 +18,6 @@ use Tests\AbstractTestCase;
  * @group feature
  * @group auth
  */
-#[CoversClass(Tests\Feature\Core\ControllersAuthGuard::class)]
 class ControllersAuthGuardTest extends AbstractTestCase
 {
     protected function setUp(): void
@@ -61,6 +60,7 @@ class ControllersAuthGuardTest extends AbstractTestCase
     /**
      * @dataProvider adminRouteProvider
      */
+    #[Test]
     public function it_redirects_an_unauthenticated_visitor_away_from_admin_module(string $uri): void
     {
         $response = $this->get($uri);
@@ -87,6 +87,7 @@ class ControllersAuthGuardTest extends AbstractTestCase
     /**
      * @dataProvider adminRouteProvider
      */
+    #[Test]
     public function it_does_not_expose_php_errors_on_an_unauthenticated_request_to_admin_route(string $uri): void
     {
         $response = $this->get($uri);

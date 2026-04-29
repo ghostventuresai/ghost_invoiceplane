@@ -9,6 +9,18 @@ trait InteractsWithDatabase
 {
     private static ?mysqli $testDb = null;
 
+    /**
+     * Skip the current test if no database connection is available.
+     */
+    protected function skipWithoutDatabase(): void
+    {
+        try {
+            $this->db();
+        } catch (\Throwable $e) {
+            $this->markTestSkipped('Database unavailable: ' . $e->getMessage());
+        }
+    }
+
     protected function databaseInsert(string $table, array $row): int
     {
         $db = $this->db();
@@ -108,45 +120,6 @@ trait InteractsWithDatabase
         $count  = (int) (($result ? $result->fetch_assoc()['c'] : 0));
 
         static::assertSame($expected, $count);
-    }
-
-    protected function seedClient(array $overrides = []): int
-    {
-        return $this->databaseInsert('ip_clients', array_merge([
-            'client_name'          => 'Test Client ' . bin2hex(random_bytes(4)),
-            'client_address_1'     => '1 Test Street',
-            'client_city'          => 'Testville',
-            'client_country'       => 'NL',
-            'client_active'        => 1,
-            'client_date_created'  => date('Y-m-d H:i:s'),
-            'client_date_modified' => date('Y-m-d H:i:s'),
-        ], $overrides));
-    }
-
-    protected function seedInvoice(int $clientId, array $overrides = []): int
-    {
-        return $this->databaseInsert('ip_invoices', array_merge([
-            'user_id'              => 1,
-            'client_id'            => $clientId,
-            'invoice_status_id'    => 1,
-            'invoice_date_created' => date('Y-m-d'),
-            'invoice_date_due'     => date('Y-m-d', strtotime('+30 days')),
-            'invoice_number'       => 'INV-' . time() . '-' . random_int(100, 999),
-            'invoice_terms'        => '',
-            'invoice_url_key'      => bin2hex(random_bytes(16)),
-        ], $overrides));
-    }
-
-    protected function seedPayment(int $invoiceId, array $overrides = []): int
-    {
-        return $this->databaseInsert('ip_payments', array_merge([
-            'invoice_id'           => $invoiceId,
-            'payment_method_id'    => 1,
-            'payment_amount'       => '100.00',
-            'payment_date'         => date('Y-m-d'),
-            'payment_note'         => '',
-            'payment_date_created' => date('Y-m-d H:i:s'),
-        ], $overrides));
     }
 
     /**
@@ -256,50 +229,31 @@ trait InteractsWithDatabase
         $defaults = match ($table) {
             'ip_clients' => [
                 'client_name'          => 'Test Client ' . bin2hex(random_bytes(4)),
+                'client_address_1'     => '1 Test Street',
+                'client_city'          => 'Testville',
+                'client_country'       => 'NL',
                 'client_active'        => 1,
                 'client_date_created'  => date('Y-m-d H:i:s'),
                 'client_date_modified' => date('Y-m-d H:i:s'),
             ],
             'ip_invoices' => [
-                'user_id'              => 1,
-                'client_id'            => (string) ($overrides['client_id'] ?? 1),
-                'invoice_status_id'    => 1,
-                'invoice_date_created' => date('Y-m-d'),
-                'invoice_date_due'     => date('Y-m-d', strtotime('+30 days')),
-                'invoice_number'       => 'INV-' . time() . '-' . random_int(100, 999),
-                'invoice_url_key'      => bin2hex(random_bytes(16)),
-            ],
-            'ip_projects' => [
-                'client_id'            => (string) ($overrides['client_id'] ?? 1),
-                'project_name'         => 'Test Project ' . bin2hex(random_bytes(3)),
-                'project_date_created' => date('Y-m-d'),
-            ],
-            'ip_tasks' => [
-                'task_name'       => 'Test Task ' . bin2hex(random_bytes(3)),
-                'task_date_added' => date('Y-m-d H:i:s'),
-                'task_status'     => 1,
-                'project_id'      => (string) ($overrides['project_id'] ?? 0),
-            ],
-            'ip_quotes' => [
-                'client_id'          => (string) ($overrides['client_id'] ?? 1),
-                'quote_date_created' => date('Y-m-d'),
-                'quote_date_expires' => date('Y-m-d', strtotime('+30 days')),
-                'quote_number'       => 'QUO-' . time() . '-' . random_int(100, 999),
-                'quote_url_key'      => bin2hex(random_bytes(16)),
-            ],
-            'ip_users' => [
-                'user_name'     => 'test_' . bin2hex(random_bytes(3)),
-                'user_email'    => 'test+' . bin2hex(random_bytes(3)) . '@example.com',
-                'user_password' => password_hash('secret', PASSWORD_DEFAULT),
-                'user_active'   => 1,
-            ],
-            'ip_tax_rates' => [
-                'tax_rate_name'    => 'Test Rate ' . bin2hex(random_bytes(2)),
-                'tax_rate_percent' => 10.00,
+                'user_id'                  => 1,
+                'client_id'                => (string) ($overrides['client_id'] ?? 1),
+                'invoice_group_id'         => 1,
+                'invoice_status_id'        => 1,
+                'invoice_date_created'     => date('Y-m-d'),
+                'invoice_date_due'         => date('Y-m-d', strtotime('+30 days')),
+                'invoice_number'           => 'INV-' . time() . '-' . random_int(100, 999),
+                'invoice_password'         => '',
+                'invoice_discount_amount'  => 0,
+                'invoice_discount_percent' => 0,
+                'invoice_terms'            => '',
+                'invoice_url_key'          => bin2hex(random_bytes(16)),
             ],
             'ip_invoice_items' => [
                 'invoice_id'           => (string) ($overrides['invoice_id'] ?? 1),
                 'item_name'            => 'Test Item ' . bin2hex(random_bytes(2)),
+                'item_description'     => '',
                 'item_quantity'        => 1,
                 'item_price'           => '100.00',
                 'item_order'           => 1,
@@ -312,6 +266,67 @@ trait InteractsWithDatabase
                 'item_price'           => '100.00',
                 'item_order'           => 1,
                 'item_discount_amount' => '0.00',
+            ],
+            'ip_projects' => [
+                'client_id'            => (string) ($overrides['client_id'] ?? 1),
+                'project_name'         => 'Test Project ' . bin2hex(random_bytes(3)),
+                'project_date_created' => date('Y-m-d'),
+            ],
+            'ip_tasks' => [
+                'task_name'        => 'Test Task ' . bin2hex(random_bytes(3)),
+                'task_date_added'  => date('Y-m-d H:i:s'),
+                'task_status'      => 1,
+                'task_price'       => '0.00',
+                'task_finish_date' => date('Y-m-d'),
+                'project_id'       => (string) ($overrides['project_id'] ?? 0),
+            ],
+            'ip_quotes' => [
+                'client_id'              => (string) ($overrides['client_id'] ?? 1),
+                'user_id'                => 1,
+                'invoice_group_id'       => 1,
+                'quote_status_id'        => 1,
+                'quote_date_created'     => date('Y-m-d'),
+                'quote_date_expires'     => date('Y-m-d', strtotime('+30 days')),
+                'quote_number'           => 'QUO-' . time() . '-' . random_int(100, 999),
+                'quote_password'         => '',
+                'quote_discount_amount'  => 0,
+                'quote_discount_percent' => 0,
+                'quote_url_key'          => bin2hex(random_bytes(16)),
+            ],
+            'ip_payments' => [
+                'invoice_id'           => (string) ($overrides['invoice_id'] ?? 1),
+                'payment_method_id'    => 1,
+                'payment_amount'       => '100.00',
+                'payment_date'         => date('Y-m-d'),
+                'payment_note'         => '',
+                'payment_date_created' => date('Y-m-d H:i:s'),
+            ],
+            'ip_products' => [
+                'product_name'        => 'Test Product ' . bin2hex(random_bytes(3)),
+                'product_description' => '',
+                'product_price'       => '10.00',
+                'purchase_price'      => '0.00',
+            ],
+            'ip_units' => (static function () use ($overrides): array {
+                $base = $overrides['unit_name'] ?? ('Unit_' . bin2hex(random_bytes(3)));
+
+                return [
+                    'unit_name'      => $base,
+                    'unit_name_plrl' => $overrides['unit_name_plrl'] ?? ($base . 's'),
+                ];
+            })(),
+            'ip_payment_methods' => [
+                'payment_method_name' => 'Method ' . bin2hex(random_bytes(3)),
+            ],
+            'ip_users' => [
+                'user_name'     => 'test_' . bin2hex(random_bytes(3)),
+                'user_email'    => 'test+' . bin2hex(random_bytes(3)) . '@example.com',
+                'user_password' => password_hash('secret', PASSWORD_DEFAULT),
+                'user_active'   => 1,
+            ],
+            'ip_tax_rates' => [
+                'tax_rate_name'    => 'Test Rate ' . bin2hex(random_bytes(2)),
+                'tax_rate_percent' => 10.00,
             ],
             'ip_invoice_groups' => [
                 'invoice_group_name'              => 'Test Group ' . bin2hex(random_bytes(2)),

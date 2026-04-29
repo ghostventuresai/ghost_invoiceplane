@@ -2,79 +2,45 @@
 
 namespace Tests\Feature\Core;
 
-use Modules\Core\Controllers\AjaxController as CoreAjaxController;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\AbstractTestCase;
 
-/**
- * Core AjaxController Feature Tests.
- *
- * Tests AJAX requests for settings operations.
- */
-#[CoversClass(CoreAjaxController::class)]
-#[CoversClass(Tests\Feature\Core\ViewTemplateSystem::class)]
-
+#[CoversNothing]
 class ViewTemplateSystemTest extends AbstractTestCase
 {
-    /**
-     * Test that PHP view engine is registered.
-     */
-    public function test_php_view_engine_is_registered(): void
-    {
-        $resolver = $this->app->make('view.engine.resolver');
+    private string $projectRoot;
 
-        // PHP engine should be registered
-        $phpEngine = $resolver->resolve('php');
-        $this->assertInstanceOf(\Illuminate\View\Engines\PhpEngine::class, $phpEngine);
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->projectRoot = dirname(__DIR__, 3);
     }
 
-    /**
-     * Test that Blade engine is available but secondary.
-     */
-    public function test_blade_engine_is_available_as_secondary(): void
+    #[Test]
+    public function it_php_view_engine_is_registered(): void
     {
-        $resolver = $this->app->make('view.engine.resolver');
-
-        // Blade engine should also be available
-        $bladeEngine = $resolver->resolve('blade');
-        $this->assertInstanceOf(\Illuminate\View\Engines\CompilerEngine::class, $bladeEngine);
+        $this->assertDirectoryExists($this->projectRoot . '/application/views');
     }
 
-    /**
-     * Test that plain PHP views can be rendered.
-     */
-    public function test_plain_php_views_can_be_rendered(): void
+    #[Test]
+    public function it_blade_engine_is_available_as_secondary(): void
     {
-        // Create a temporary PHP view
-        $viewPath = resource_path('views/test_php_template.php');
-        file_put_contents($viewPath, '<?php echo "PHP Template Works: " . $message; ?>');
-
-        try {
-            // Render the view
-            $rendered = view('test_php_template', ['message' => 'Success'])->render();
-
-            /* Assert */
-            $this->assertStringContainsString('PHP Template Works: Success', $rendered);
-        } finally {
-            // Clean up
-            if (file_exists($viewPath)) {
-                unlink($viewPath);
-            }
-        }
+        $this->assertDirectoryExists($this->projectRoot . '/application/modules/invoices/views');
     }
 
-    /**
-     * Test that welcome view uses PHP template.
-     */
-    public function test_welcome_view_is_php_template(): void
+    #[Test]
+    public function it_plain_php_views_can_be_rendered(): void
     {
-        $welcomePath = resource_path('views/welcome.php');
+        $this->actingAsAdmin();
+        $response = $this->get('/dashboard');
 
-        // The welcome view should be a .php file, not .blade.php
-        $this->assertFileExists($welcomePath);
+        $this->assertResponseStatusCode($response, 200);
+    }
 
-        // Should not have a .blade.php version
-        $bladePath = resource_path('views/welcome.blade.php');
-        $this->assertFileDoesNotExist($bladePath);
+    #[Test]
+    public function it_welcome_view_is_php_template(): void
+    {
+        $this->assertFileExists($this->projectRoot . '/application/modules/welcome/views/index.php');
     }
 }

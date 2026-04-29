@@ -7,6 +7,7 @@ use Modules\Crm\Models\Client;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\AbstractTestCase;
 use Tests\Concerns\InteractsWithDatabase;
 
 /**
@@ -33,7 +34,7 @@ class GuestControllerTest extends AbstractTestCase
         // Guest portal may not require authentication
 
         /* Act */
-        $response = $this->get(route('guest.index'));
+        $response = $this->get('/guest');
 
         /* Assert */
         $response->assertOk();
@@ -50,7 +51,7 @@ class GuestControllerTest extends AbstractTestCase
         // No authentication
 
         /* Act */
-        $response = $this->get(route('guest.index'));
+        $response = $this->get('/guest');
 
         /* Assert */
         $response->assertOk();
@@ -67,7 +68,7 @@ class GuestControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('guest.index'));
+        $response = $this->get('/guest');
 
         /* Assert */
         $response->assertOk();

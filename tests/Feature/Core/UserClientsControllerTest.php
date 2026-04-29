@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Core;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\AbstractTestCase;
 use Tests\Concerns\InteractsWithDatabase;
@@ -15,10 +16,10 @@ class UserClientsControllerTest extends AbstractTestCase
     public function it_redirects_to_users_from_index(): void
     {
         /* Act */
-        $response = $this->get(route('user_clients.index'));
+        $response = $this->get('/user_clients/index');
 
         /* Assert */
-        $response->assertRedirect(route('users'));
+        $response->assertRedirect('/users');
     }
 
     #[Test]
@@ -28,7 +29,7 @@ class UserClientsControllerTest extends AbstractTestCase
         $user = $this->seedModel('User');
 
         /* Act */
-        $response = $this->get(route('user_clients.user', ['id' => $user->id]));
+        $response = $this->get('/user_clients/user/' . ($user->id));
 
         /* Assert */
         $response->assertStatus(200);
@@ -41,20 +42,20 @@ class UserClientsControllerTest extends AbstractTestCase
     public function it_redirects_to_users_when_user_not_found(): void
     {
         /* Act */
-        $response = $this->get(route('user_clients.user', ['id' => 99999]));
+        $response = $this->get('/user_clients/user/' . (99999));
 
         /* Assert */
-        $response->assertRedirect(route('users'));
+        $response->assertRedirect('/users');
     }
 
     #[Test]
     public function it_redirects_to_custom_values_when_user_id_is_null(): void
     {
         /* Act */
-        $response = $this->get(route('user_clients.create'));
+        $response = $this->get('/user_clients/create');
 
         /* Assert */
-        $response->assertRedirect(route('custom_values'));
+        $response->assertRedirect('/custom_values');
     }
 
     #[Test]
@@ -62,17 +63,17 @@ class UserClientsControllerTest extends AbstractTestCase
     {
         /* Arrange */
         $user       = $this->seedModel('User');
-        $client     = $this->seedModel('\Modules\Clients\Models\tmpClient');
+        $client     = $this->seedModel('tmpClient');
         $userClient = $this->seedModel('UserClient', [
             'user_id'   => $user->id,
             'client_id' => $client->id,
         ]);
 
         /* Act */
-        $response = $this->get(route('user_clients.delete', ['user_client_id' => $userClient->id]));
+        $response = $this->get('/user_clients/delete/' . ($userClient->id));
 
         /* Assert */
-        $response->assertRedirect(route('user_clients.user', ['id' => $user->id]));
+        $response->assertRedirect('/user_clients/user/' . ($user->id));
         $this->assertDatabaseMissing('ip_user_clients', ['id' => $userClient->id]);
     }
 }

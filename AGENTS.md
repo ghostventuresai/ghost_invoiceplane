@@ -96,6 +96,11 @@ There is no `quickstart.yml`. InvoicePlane does not have `php artisan` commands.
 - Pattern: Arrange / Act / Assert.
 - Run: `vendor/bin/phpunit` (requires `phpunit.xml` to be present).
 
+### Agent environment execution rule
+
+- In this coding-agent environment, **do not execute `vendor/bin/phpunit`**. Keep verification to static checks (for example `php -l`) and leave PHPUnit execution to CI where dependencies are fully provisioned.
+- If PHPUnit cannot be run locally, state that clearly in the PR/summary and ensure CI is expected to run the suite.
+
 ## Common pitfalls
 
 - **Do not call `php artisan`** — this command does not exist in InvoicePlane.
@@ -116,3 +121,52 @@ Alternatively, add the template name to the `ALLOWED_INVOICE_TEMPLATES` or `ALLO
 ## Extended guidelines
 
 See `.junie/guidelines.md` for detailed guidance on security patterns, DRY principles, and the code review checklist.
+
+
+## Test quality guardrails
+
+- **Do not delete or hollow out existing test bodies** during refactors. Keep Arrange/Act/Assert logic intact and migrate assertions/URIs incrementally.
+- **Weak tests are prohibited.** Avoid assertions that only prove non-crash behavior without validating expected business behavior.
+- **Do not rely on `$this->assertResponseHasNoPhpErrors($response)` as a primary assertion.** Use concrete assertions (status, redirect target, view/response payload, DB/session side effects) that verify behavior.
+
+
+## Test quality policy reference
+
+- Follow `.junie/test-quality.md` as mandatory policy for all new/refactored tests.
+- Weak tests are prohibited and must be refactored immediately when discovered.
+
+## Controller route assertion policy
+
+- In controller tests, always call explicit URI strings (for example `'/clients/form/1'`), never `route('name')`.
+- Route strings must be plain URI paths and **must not contain namespace backslashes**.
+- After route migration/refactors, run:
+  - `rg -n "\\broute\\(" tests`
+  - `php tests/Scripts/CheckExplicitTestRoutes.php`
+  and fix any violations before committing.
+
+## Test organization policy
+
+- Every test method must include `#[Test]`.
+- For large suites, apply meaningful `#[Group('...')]` tags to cluster smoke/crud/security/validation behaviors.
+- Use PhpStorm folding markers (`// region ...` / `// endregion`) for long classes to keep sections navigable.
+
+## Payload doc block policy
+
+Every `$this->get(...)` and `$this->post(...)` call in a test method that sends parameters (query params for GET, request body for POST) **must** have a `/** Payload: { ... } */` doc block directly above it (or directly above the `$payload = [...]` variable if one is defined).
+
+**Format:**
+```php
+/**
+ * Payload:
+ * {
+ *   "key": "value"
+ * }
+ */
+$response = $this->post('/endpoint', ['key' => 'value']);
+```
+
+**Rules:**
+- **NEVER** delete an existing payload doc block.
+- Add payload blocks when writing new tests.
+- GET calls with no parameters do not require a payload block.
+- Do not duplicate blocks (if one already exists, do not add another).

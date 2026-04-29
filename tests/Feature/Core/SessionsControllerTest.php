@@ -3,6 +3,7 @@
 namespace Tests\Feature\Core;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Sessions;
 use Tests\AbstractTestCase;
@@ -10,22 +11,24 @@ use Tests\Concerns\InteractsWithDatabase;
 
 #[CoversClass(Sessions::class)]
 #[CoversClass(Tests\Feature\Core\SessionsController::class)]
+#[Group('sessions')]
 class SessionsControllerTest extends AbstractTestCase
 {
     use InteractsWithDatabase;
 
+    // region Authentication flow
     #[Test]
     public function it_redirects_index_to_login(): void
     {
-        $response = $this->get(route('sessions.index'));
+        $response = $this->get('/sessions/index');
 
-        $response->assertRedirect(route('sessions.login'));
+        $response->assertRedirect('/sessions/login');
     }
 
     #[Test]
     public function it_displays_login_page(): void
     {
-        $response = $this->get(route('sessions.login'));
+        $response = $this->get('/sessions/login');
 
         $response->assertSuccessful();
         $response->assertViewIs('session_login');
@@ -42,13 +45,21 @@ class SessionsControllerTest extends AbstractTestCase
             'user_type'     => 1,
         ]);
 
-        $response = $this->post(route('sessions.login'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_login": true,
+         *     "email": "test@example.com",
+         *     "password": "password123"
+         * }
+         */
+        $response = $this->post('/sessions/login', [
             'btn_login' => true,
             'email'     => 'test@example.com',
             'password'  => 'password123',
         ]);
 
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect('/dashboard');
         $this->assertAuthenticatedAs($user);
     }
 
@@ -62,13 +73,21 @@ class SessionsControllerTest extends AbstractTestCase
             'user_type'     => 2, // Guest user
         ]);
 
-        $response = $this->post(route('sessions.login'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_login": true,
+         *     "email": "guest@example.com",
+         *     "password": "password123"
+         * }
+         */
+        $response = $this->post('/sessions/login', [
             'btn_login' => true,
             'email'     => 'guest@example.com',
             'password'  => 'password123',
         ]);
 
-        $response->assertRedirect(route('guest'));
+        $response->assertRedirect('/guest');
     }
 
     #[Test]
@@ -80,13 +99,21 @@ class SessionsControllerTest extends AbstractTestCase
             'user_active'   => 1,
         ]);
 
-        $response = $this->post(route('sessions.login'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_login": true,
+         *     "email": "test@example.com",
+         *     "password": "wrongpassword"
+         * }
+         */
+        $response = $this->post('/sessions/login', [
             'btn_login' => true,
             'email'     => 'test@example.com',
             'password'  => 'wrongpassword',
         ]);
 
-        $response->assertRedirect(route('sessions.login'));
+        $response->assertRedirect('/sessions/login');
         $response->assertSessionHas('alert_error');
         $this->assertGuest();
     }
@@ -94,13 +121,21 @@ class SessionsControllerTest extends AbstractTestCase
     #[Test]
     public function it_rejects_authentication_for_nonexistent_user(): void
     {
-        $response = $this->post(route('sessions.login'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_login": true,
+         *     "email": "nonexistent@example.com",
+         *     "password": "password123"
+         * }
+         */
+        $response = $this->post('/sessions/login', [
             'btn_login' => true,
             'email'     => 'nonexistent@example.com',
             'password'  => 'password123',
         ]);
 
-        $response->assertRedirect(route('sessions.login'));
+        $response->assertRedirect('/sessions/login');
         $response->assertSessionHas('alert_error', trans('loginalert_user_not_found'));
         $this->assertGuest();
     }
@@ -114,13 +149,21 @@ class SessionsControllerTest extends AbstractTestCase
             'user_active'   => 0,
         ]);
 
-        $response = $this->post(route('sessions.login'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_login": true,
+         *     "email": "inactive@example.com",
+         *     "password": "password123"
+         * }
+         */
+        $response = $this->post('/sessions/login', [
             'btn_login' => true,
             'email'     => 'inactive@example.com',
             'password'  => 'password123',
         ]);
 
-        $response->assertRedirect(route('sessions.login'));
+        $response->assertRedirect('/sessions/login');
         $response->assertSessionHas('alert_error', trans('loginalert_user_inactive'));
         $this->assertGuest();
     }
@@ -135,8 +178,16 @@ class SessionsControllerTest extends AbstractTestCase
         ]);
 
         // Attempt 10 failed logins
+        /**
+         * Payload:
+         * {
+         *     "btn_login": true,
+         *     "email": "test@example.com",
+         *     "password": "wrongpassword"
+         * }
+         */
         for ($i = 0; $i < 10; $i++) {
-            $this->post(route('sessions.login'), [
+            $this->post('/sessions/login', [
                 'btn_login' => true,
                 'email'     => 'test@example.com',
                 'password'  => 'wrongpassword',
@@ -144,7 +195,15 @@ class SessionsControllerTest extends AbstractTestCase
         }
 
         // 11th attempt should be blocked
-        $response = $this->post(route('sessions.login'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_login": true,
+         *     "email": "test@example.com",
+         *     "password": "password123"
+         * }
+         */
+        $response = $this->post('/sessions/login', [
             'btn_login' => true,
             'email'     => 'test@example.com',
             'password'  => 'password123',
@@ -155,23 +214,27 @@ class SessionsControllerTest extends AbstractTestCase
         ]);
         $this->assertGuest();
     }
+    // endregion
 
+    // region Logout flow
     #[Test]
     public function it_logs_out_authenticated_user(): void
     {
         $user = $this->seedModel('User', ['user_active' => 1]);
         $this->actingAs($user);
 
-        $response = $this->get(route('sessions.logout'));
+        $response = $this->get('/sessions/logout');
 
-        $response->assertRedirect(route('sessions.login'));
+        $response->assertRedirect('/sessions/login');
         $this->assertGuest();
     }
+    // endregion
 
+    // region Password reset flow
     #[Test]
     public function it_displays_password_reset_page(): void
     {
-        $response = $this->get(route('sessions.passwordreset'));
+        $response = $this->get('/sessions/passwordreset');
 
         $response->assertSuccessful();
         $response->assertViewIs('session_passwordreset');
@@ -187,12 +250,19 @@ class SessionsControllerTest extends AbstractTestCase
             'user_active' => 1,
         ]);
 
-        $response = $this->post(route('sessions.passwordreset'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_reset": true,
+         *     "email": "test@example.com"
+         * }
+         */
+        $response = $this->post('/sessions/passwordreset', [
             'btn_reset' => true,
             'email'     => 'test@example.com',
         ]);
 
-        $response->assertRedirect(route('sessions.login'));
+        $response->assertRedirect('/sessions/login');
         $response->assertSessionHas('alert_success');
 
         $user->refresh();
@@ -202,7 +272,14 @@ class SessionsControllerTest extends AbstractTestCase
     #[Test]
     public function it_validates_email_format_in_password_reset(): void
     {
-        $response = $this->post(route('sessions.passwordreset'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_reset": true,
+         *     "email": "invalid-email"
+         * }
+         */
+        $response = $this->post('/sessions/passwordreset', [
             'btn_reset' => true,
             'email'     => 'invalid-email',
         ]);
@@ -219,8 +296,15 @@ class SessionsControllerTest extends AbstractTestCase
         ]);
 
         // Attempt 10 password resets
+        /**
+         * Payload:
+         * {
+         *     "btn_reset": true,
+         *     "email": "test@example.com"
+         * }
+         */
         for ($i = 0; $i < 10; $i++) {
-            $this->post(route('sessions.passwordreset'), [
+            $this->post('/sessions/passwordreset', [
                 'btn_reset' => true,
                 'email'     => 'test@example.com',
             ]);
@@ -240,7 +324,7 @@ class SessionsControllerTest extends AbstractTestCase
             'user_active'              => 1,
         ]);
 
-        $response = $this->get(route('sessions.passwordreset', ['token' => 'valid_token_123']));
+        $response = $this->get('/sessions/passwordreset/' . ('valid_token_123'));
 
         $response->assertSuccessful();
         $response->assertViewIs('session_new_password');
@@ -251,16 +335,16 @@ class SessionsControllerTest extends AbstractTestCase
     #[Test]
     public function it_rejects_invalid_password_reset_token(): void
     {
-        $response = $this->get(route('sessions.passwordreset', ['token' => 'invalid_token']));
+        $response = $this->get('/sessions/passwordreset/' . ('invalid_token'));
 
-        $response->assertRedirect(route('sessions.passwordreset'));
+        $response->assertRedirect('/sessions/passwordreset');
         $response->assertSessionHas('alert_error');
     }
 
     #[Test]
     public function it_rejects_non_alphanumeric_token(): void
     {
-        $response = $this->get(route('sessions.passwordreset', ['token' => 'token<script>alert(1)</script>']));
+        $response = $this->get('/sessions/passwordreset/' . ('token<script>alert(1)</script>'));
 
         $response->assertRedirect('/');
     }
@@ -274,14 +358,23 @@ class SessionsControllerTest extends AbstractTestCase
             'user_active'              => 1,
         ]);
 
-        $response = $this->post(route('sessions.passwordreset'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_new_password": true,
+         *     "token": "valid_token_123",
+         *     "user_id": 1,
+         *     "new_password": "newpassword123"
+         * }
+         */
+        $response = $this->post('/sessions/passwordreset', [
             'btn_new_password' => true,
             'token'            => 'valid_token_123',
             'user_id'          => $user->user_id,
             'new_password'     => 'newpassword123',
         ]);
 
-        $response->assertRedirect(route('sessions.login'));
+        $response->assertRedirect('/sessions/login');
 
         $user->refresh();
         $this->assertEmpty($user->user_passwordreset_token);
@@ -297,7 +390,16 @@ class SessionsControllerTest extends AbstractTestCase
             'user_active'              => 1,
         ]);
 
-        $response = $this->post(route('sessions.passwordreset'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_new_password": true,
+         *     "token": "wrong_token",
+         *     "user_id": 1,
+         *     "new_password": "newpassword123"
+         * }
+         */
+        $response = $this->post('/sessions/passwordreset', [
             'btn_new_password' => true,
             'token'            => 'wrong_token',
             'user_id'          => $user->user_id,
@@ -320,7 +422,16 @@ class SessionsControllerTest extends AbstractTestCase
             'user_active'              => 1,
         ]);
 
-        $response = $this->post(route('sessions.passwordreset'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_new_password": true,
+         *     "token": "valid_token_123",
+         *     "user_id": 1,
+         *     "new_password": ""
+         * }
+         */
+        $response = $this->post('/sessions/passwordreset', [
             'btn_new_password' => true,
             'token'            => 'valid_token_123',
             'user_id'          => $user->user_id,
@@ -330,7 +441,9 @@ class SessionsControllerTest extends AbstractTestCase
         $response->assertRedirect();
         $response->assertSessionHas('alert_error');
     }
+    // endregion
 
+    // region Login lockout state transitions
     #[Test]
     public function it_clears_login_failures_after_successful_authentication(): void
     {
@@ -342,8 +455,16 @@ class SessionsControllerTest extends AbstractTestCase
         ]);
 
         // Create some failed attempts
+        /**
+         * Payload:
+         * {
+         *     "btn_login": true,
+         *     "email": "test@example.com",
+         *     "password": "wrongpassword"
+         * }
+         */
         for ($i = 0; $i < 3; $i++) {
-            $this->post(route('sessions.login'), [
+            $this->post('/sessions/login', [
                 'btn_login' => true,
                 'email'     => 'test@example.com',
                 'password'  => 'wrongpassword',
@@ -351,7 +472,15 @@ class SessionsControllerTest extends AbstractTestCase
         }
 
         // Successful login
-        $this->post(route('sessions.login'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_login": true,
+         *     "email": "test@example.com",
+         *     "password": "password123"
+         * }
+         */
+        $this->post('/sessions/login', [
             'btn_login' => true,
             'email'     => 'test@example.com',
             'password'  => 'password123',
@@ -379,13 +508,22 @@ class SessionsControllerTest extends AbstractTestCase
             'log_create_timestamp' => now()->subHours(13)->toDateTimeString(),
         ]);
 
-        $response = $this->post(route('sessions.login'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_login": true,
+         *     "email": "test@example.com",
+         *     "password": "password123"
+         * }
+         */
+        $response = $this->post('/sessions/login', [
             'btn_login' => true,
             'email'     => 'test@example.com',
             'password'  => 'password123',
         ]);
 
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect('/dashboard');
         $this->assertAuthenticatedAs($user);
     }
+    // endregion
 }

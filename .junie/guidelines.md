@@ -251,6 +251,8 @@ log_message('error', 'Security event: ' . json_encode($context, JSON_PARTIAL_OUT
 - Method names: `it_<snake_case>`.
 - Annotate with `#[Test]`.
 - Follow Arrange / Act / Assert.
+- In the coding-agent environment, do not execute `vendor/bin/phpunit`; run syntax/static checks and let CI run PHPUnit.
+- Controller tests must use explicit URI strings (no `route('...')` helpers), and URI strings must not contain backslashes.
 
 ```php
 #[Test]
@@ -275,6 +277,50 @@ public function it_blocks_path_traversal(): void
     $this->assertSame('path_traversal', $validation['error']);
 }
 ```
+
+### CI3 Test Infrastructure
+
+- HTTP controller tests extend `AbstractTestCase`; call `$this->actingAsAdmin()` in `setUp()`.
+- Model tests extend `CiTestCase`, which provides `$this->CI` (the CI3 super-object).
+- Database-backed tests use the `InteractsWithDatabase` trait.
+- Call `$this->skipWithoutDatabase()` as the **first line** of any test that requires a live database (early-return pattern). Tests skip gracefully locally and run fully in CI where MySQL is provisioned.
+- Use `$this->seedModel('ModelName', $overrides)` for all fixture creation — the single entry point following the Laravel factory pattern without importing Laravel.
+- Use `$this->assertDatabaseHas()`, `$this->assertDatabaseMissing()`, `$this->assertDatabaseCount()` for persistence assertions.
+- **Never** use `markTestIncomplete()` as a substitute for a real test. Write a proper working CI3 test instead.
+
+```php
+#[Test]
+public function it_creates_a_client(): void
+{
+    $this->skipWithoutDatabase();
+
+    $client = $this->seedModel('Client', ['client_name' => 'ACME Corp']);
+
+    $this->assertDatabaseHas('ip_clients', ['client_name' => 'ACME Corp']);
+    $this->assertNotEmpty($client->client_id);
+}
+```
+
+### Payload Doc Block Policy
+
+Every `$this->get(...)` and `$this->post(...)` call in a test method that sends parameters (query params for GET, request body for POST) **must** have a `/** Payload: { ... } */` doc block directly above it — or directly above the `$payload = [...]` variable if one is defined first.
+
+**Format:**
+```php
+/**
+ * Payload:
+ * {
+ *   "key": "value"
+ * }
+ */
+$response = $this->post('/endpoint', ['key' => 'value']);
+```
+
+**Rules:**
+- **NEVER** delete an existing payload doc block.
+- Add payload blocks when writing new tests.
+- GET calls with no parameters do not require a payload block.
+- Do not duplicate blocks (if one already exists, do not add another).
 
 ### Coverage Expectations
 
@@ -311,3 +357,16 @@ public function it_blocks_path_traversal(): void
 - [ ] Helpers are loaded explicitly with `$this->load->helper()`.
 - [ ] No direct use of `$_GET`, `$_POST`, or `$_SERVER` — use `$this->input->*()`.
 - [ ] No `php artisan` commands — InvoicePlane does not use Laravel.
+
+
+## Test Quality Guardrails
+
+- Never delete or empty meaningful test bodies just to make a suite pass. Preserve original intent and migrate in small, behavior-preserving steps.
+- Weak tests are prohibited: every test must assert expected behavior, not merely absence of fatal errors.
+- Do not use `assertResponseHasNoPhpErrors()` as the main assertion. Pair/replace it with concrete behavior checks (status code, redirect destination, expected view/output, database/session effects).
+
+
+## Test quality policy reference
+
+- Follow `.junie/test-quality.md` for production-grade test quality rules and enforcement.
+- Weak tests are prohibited and must be refactored as soon as identified.

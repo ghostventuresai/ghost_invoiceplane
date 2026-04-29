@@ -3,6 +3,7 @@
 namespace Tests\Feature\Core;
 
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\AbstractTestCase;
 
 /**
@@ -11,7 +12,6 @@ use Tests\AbstractTestCase;
  * @group feature
  * @group dashboard
  */
-#[CoversClass(Tests\Feature\Core\DashboardFeature::class)]
 class DashboardFeatureTest extends AbstractTestCase
 {
     protected function setUp(): void
@@ -20,6 +20,7 @@ class DashboardFeatureTest extends AbstractTestCase
         $this->actingAsAdmin();
     }
 
+    #[Test]
     public function it_renders_the_dashboard_with_a_200_status_when_authenticated(): void
     {
         $response = $this->get('/dashboard');
@@ -28,6 +29,7 @@ class DashboardFeatureTest extends AbstractTestCase
         $this->assertResponseHasNoPhpErrors($response);
     }
 
+    #[Test]
     public function it_renders_a_full_html_document_on_the_dashboard(): void
     {
         $response = $this->get('/dashboard');
@@ -42,6 +44,7 @@ class DashboardFeatureTest extends AbstractTestCase
         );
     }
 
+    #[Test]
     public function it_includes_navigation_elements_on_the_dashboard(): void
     {
         $response = $this->get('/dashboard');
@@ -54,6 +57,7 @@ class DashboardFeatureTest extends AbstractTestCase
         );
     }
 
+    #[Test]
     public function it_redirects_a_guest_away_from_the_dashboard(): void
     {
         $this->actingAsGuest();
@@ -66,6 +70,7 @@ class DashboardFeatureTest extends AbstractTestCase
         );
     }
 
+    #[Test]
     public function it_does_not_expose_php_errors_on_the_dashboard(): void
     {
         $response = $this->get('/dashboard');
@@ -73,6 +78,7 @@ class DashboardFeatureTest extends AbstractTestCase
         $this->assertResponseHasNoPhpErrors($response);
     }
 
+    #[Test]
     public function it_produces_a_deterministic_dashboard_response_on_two_consecutive_requests(): void
     {
         $first  = $this->get('/dashboard');

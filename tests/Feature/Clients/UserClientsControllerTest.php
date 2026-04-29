@@ -7,6 +7,7 @@ use Modules\Crm\Models\Client;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\AbstractTestCase;
 use Tests\Concerns\InteractsWithDatabase;
 
 /**
@@ -39,7 +40,7 @@ class UserClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('user_clients.index'));
+        $response = $this->get('/user_clients');
 
         /* Assert */
         $response->assertOk();
@@ -64,7 +65,7 @@ class UserClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('user_clients.index'));
+        $response = $this->get('/user_clients');
 
         /* Assert */
         $response->assertOk();
@@ -86,7 +87,7 @@ class UserClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('user_clients.form'));
+        $response = $this->get('/user_clients/form');
 
         /* Assert */
         $response->assertOk();
@@ -115,7 +116,7 @@ class UserClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->get(route('user_clients.form', ['id' => $userClient->id]));
+        $response = $this->get('/user_clients/form/' . (int) $userClient->id);
 
         /* Assert */
         $response->assertOk();
@@ -152,10 +153,10 @@ class UserClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('user_clients.form'), $userClientData);
+        $response = $this->post('/user_clients/form', $userClientData);
 
         /* Assert */
-        $response->assertRedirect(route('user_clients.index'));
+        $response->assertRedirect('/user_clients');
         $response->assertSessionHas('alert_success');
 
         $this->assertDatabaseHas('ip_user_clients', [
@@ -196,10 +197,10 @@ class UserClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('user_clients.form', ['id' => $userClient->id]), $updateData);
+        $response = $this->post('/user_clients/form/' . (int) $userClient->id, $updateData);
 
         /* Assert */
-        $response->assertRedirect(route('user_clients.index'));
+        $response->assertRedirect('/user_clients');
         $response->assertSessionHas('alert_success');
 
         $this->assertDatabaseHas('ip_user_clients', [
@@ -231,10 +232,14 @@ class UserClientsControllerTest extends AbstractTestCase
         ];
 
         $this->actingAs($user);
-        $response = $this->post(route('user_clients.form'), $missingUserPayload);
+        $response = $this->post('/user_clients/form', $missingUserPayload);
 
         /* Assert */
         $response->assertSessionHasErrors('user_id');
+        $response->assertSessionMissing('alert_success');
+        $this->assertDatabaseMissing('ip_user_clients', [
+            'client_id' => $client->client_id,
+        ]);
     }
 
     /**
@@ -259,10 +264,14 @@ class UserClientsControllerTest extends AbstractTestCase
         ];
 
         $this->actingAs($user);
-        $response = $this->post(route('user_clients.form'), $missingClientPayload);
+        $response = $this->post('/user_clients/form', $missingClientPayload);
 
         /* Assert */
         $response->assertSessionHasErrors('client_id');
+        $response->assertSessionMissing('alert_success');
+        $this->assertDatabaseMissing('ip_user_clients', [
+            'user_id' => $user->user_id,
+        ]);
     }
 
     /**
@@ -286,10 +295,11 @@ class UserClientsControllerTest extends AbstractTestCase
 
         /* Act */
         $this->actingAs($user);
-        $response = $this->post(route('user_clients.form'), $cancelData);
+        $response = $this->post('/user_clients/form', $cancelData);
 
         /* Assert */
-        $response->assertRedirect(route('user_clients.index'));
+        $response->assertRedirect('/user_clients');
+        $response->assertSessionMissing('alert_error');
     }
 
     /**
@@ -319,12 +329,12 @@ class UserClientsControllerTest extends AbstractTestCase
         /* Act */
         $this->actingAs($user);
         $response = $this->post(
-            route('user_clients.delete', ['id' => $userClient->user_client_id]),
+            '/user_clients/delete/' . (int) $userClient->user_client_id,
             $deletePayload
         );
 
         /* Assert */
-        $response->assertRedirect(route('user_clients.index'));
+        $response->assertRedirect('/user_clients');
         $response->assertSessionHas('alert_success');
 
         $this->assertDatabaseMissing('ip_user_clients', [
@@ -354,11 +364,15 @@ class UserClientsControllerTest extends AbstractTestCase
         /* Act */
         $this->actingAs($user);
         $response = $this->post(
-            route('user_clients.delete', ['id' => 99999]),
+            '/user_clients/delete/' . 99999,
             $deletePayload
         );
 
         /* Assert */
         $response->assertNotFound();
+        $response->assertSessionMissing('alert_success');
+        $this->assertDatabaseMissing('ip_user_clients', [
+            'user_client_id' => 99999,
+        ]);
     }
 }

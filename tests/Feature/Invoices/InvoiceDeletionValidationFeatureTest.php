@@ -37,10 +37,10 @@ class InvoiceDeletionValidationFeatureTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->post(route('invoices.delete', ['invoiceId' => $invoice->invoice_id]));
+        $response = $this->post('/invoices/delete/' . ($invoice->invoice_id));
 
         /* Assert */
-        $response->assertRedirect(route('invoices.index'));
+        $response->assertRedirect('/invoices/index');
 
         // Verify invoice was deleted
         $this->assertDatabaseMissing('ip_invoices', [
@@ -64,10 +64,10 @@ class InvoiceDeletionValidationFeatureTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->post(route('invoices.delete', ['invoiceId' => $invoice->invoice_id]));
+        $response = $this->post('/invoices/delete/' . ($invoice->invoice_id));
 
         /* Assert */
-        $response->assertRedirect(route('invoices.index'));
+        $response->assertRedirect('/invoices/index');
         $response->assertSessionHas('alert_error');
 
         // Verify invoice still exists
@@ -93,10 +93,10 @@ class InvoiceDeletionValidationFeatureTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->post(route('invoices.delete', ['invoiceId' => $invoice->invoice_id]));
+        $response = $this->post('/invoices/delete/' . ($invoice->invoice_id));
 
         /* Assert */
-        $response->assertRedirect(route('invoices.index'));
+        $response->assertRedirect('/invoices/index');
         $response->assertSessionHas('alert_error');
         $this->assertDatabaseHas('ip_invoices', ['invoice_id' => $invoice->invoice_id]);
     }
@@ -117,10 +117,10 @@ class InvoiceDeletionValidationFeatureTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->post(route('invoices.delete', ['invoiceId' => $invoice->invoice_id]));
+        $response = $this->post('/invoices/delete/' . ($invoice->invoice_id));
 
         /* Assert */
-        $response->assertRedirect(route('invoices.index'));
+        $response->assertRedirect('/invoices/index');
         $response->assertSessionHas('alert_error');
         $this->assertDatabaseHas('ip_invoices', ['invoice_id' => $invoice->invoice_id]);
     }
@@ -141,10 +141,10 @@ class InvoiceDeletionValidationFeatureTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->post(route('invoices.delete', ['invoiceId' => $invoice->invoice_id]));
+        $response = $this->post('/invoices/delete/' . ($invoice->invoice_id));
 
         /* Assert */
-        $response->assertRedirect(route('invoices.index'));
+        $response->assertRedirect('/invoices/index');
         $response->assertSessionHas('alert_error');
         $this->assertDatabaseHas('ip_invoices', ['invoice_id' => $invoice->invoice_id]);
     }
@@ -174,10 +174,10 @@ class InvoiceDeletionValidationFeatureTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->post(route('invoices.delete', ['invoiceId' => $invoice->invoice_id]));
+        $response = $this->post('/invoices/delete/' . ($invoice->invoice_id));
 
         /* Assert */
-        $response->assertRedirect(route('invoices.index'));
+        $response->assertRedirect('/invoices/index');
 
         // Verify invoice was deleted
         $this->assertDatabaseMissing('ip_invoices', ['invoice_id' => $invoice->invoice_id]);
@@ -211,7 +211,7 @@ class InvoiceDeletionValidationFeatureTest extends AbstractTestCase
             ]);
 
             /* Act */
-            $response = $this->post(route('invoices.delete', ['invoiceId' => $invoice->invoice_id]));
+            $response = $this->post('/invoices/delete/' . ($invoice->invoice_id));
 
             /* Assert */
             $response->assertSessionHas('alert_error');
@@ -236,23 +236,25 @@ class InvoiceDeletionValidationFeatureTest extends AbstractTestCase
         $originalConfig = config('settings.enable_invoice_deletion');
         config(['settings.enable_invoice_deletion' => true]);
 
-        $invoice = $this->seedModel('Invoice', [
-            'invoice_status_id' => 2, // Sent (normally not deletable)
-        ]);
+        try {
+            $invoice = $this->seedModel('Invoice', [
+                'invoice_status_id' => 2, // Sent (normally not deletable)
+            ]);
 
-        /* Act */
-        $response = $this->post(route('invoices.delete', ['invoiceId' => $invoice->invoice_id]));
+            /* Act */
+            $response = $this->post('/invoices/delete/' . $invoice->invoice_id);
 
-        /* Assert */
-        $response->assertRedirect(route('invoices.index'));
+            /* Assert */
+            $response->assertRedirect('/invoices/index');
 
-        // Verify invoice was deleted despite being sent
-        $this->assertDatabaseMissing('ip_invoices', [
-            'invoice_id' => $invoice->invoice_id,
-        ]);
-
-        // Restore original config
-        config(['settings.enable_invoice_deletion' => $originalConfig]);
+            // Verify invoice was deleted despite being sent
+            $this->assertDatabaseMissing('ip_invoices', [
+                'invoice_id' => $invoice->invoice_id,
+            ]);
+        } finally {
+            // Restore original config
+            config(['settings.enable_invoice_deletion' => $originalConfig]);
+        }
     }
 
     /**
@@ -270,10 +272,10 @@ class InvoiceDeletionValidationFeatureTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->post(route('invoices.delete', ['invoiceId' => $invoice->invoice_id]));
+        $response = $this->post('/invoices/delete/' . ($invoice->invoice_id));
 
         /* Assert */
-        $response->assertRedirect(route('invoices.index'));
+        $response->assertRedirect('/invoices/index');
         $this->assertDatabaseMissing('ip_invoices', ['invoice_id' => $invoice->invoice_id]);
     }
 
@@ -292,6 +294,6 @@ class InvoiceDeletionValidationFeatureTest extends AbstractTestCase
         /* Act & Assert */
         // This should throw a ModelNotFoundException or return 404
         $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
-        $this->post(route('invoices.delete', ['invoiceId' => $invalidId]));
+        $this->post('/invoices/delete/' . ($invalidId));
     }
 }

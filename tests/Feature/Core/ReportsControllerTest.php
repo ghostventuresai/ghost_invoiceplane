@@ -27,15 +27,23 @@ class ReportsControllerTest extends AbstractTestCase
     public function it_returns_sales_by_client_report(): void
     {
         /* Arrange */
-        $client  = $this->seedModel('\Modules\Clients\Models\tmpClient');
-        $invoice = $this->seedModelMany('\Modules\Invoices\Models\Invoice', 3, [
+        $client  = $this->seedModel('tmpClient');
+        $invoice = $this->seedModelMany('Invoice', 3, [
             'client_id'    => $client->id,
             'invoice_date' => now()->subDays(5),
             'total'        => 500,
         ]);
 
         /* Act */
-        $response = $this->post(route('reports.salesByClient'), [
+        /**
+         * Payload:
+         * {
+         *     "from_date": 1,
+         *     "to_date": 1,
+         *     "btn_submit": true
+         * }
+         */
+        $response = $this->post('/reports/salesByClient', [
             'from_date'  => now()->subMonth()->format('Y-m-d'),
             'to_date'    => now()->format('Y-m-d'),
             'btn_submit' => true,
@@ -59,7 +67,15 @@ class ReportsControllerTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->post(route('reports.salesByClient'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_submit": true,
+         *     "from_date": 1,
+         *     "to_date": 1
+         * }
+         */
+        $response = $this->post('/reports/salesByClient', [
             'btn_submit' => true,
             'from_date'  => now()->subDays(30)->format('Y-m-d'),
             'to_date'    => now()->format('Y-m-d'),
@@ -75,7 +91,7 @@ class ReportsControllerTest extends AbstractTestCase
     #[Test]
     public function it_displays_payment_history_report_form(): void
     {
-        $response = $this->get(route('reports.paymentHistory'));
+        $response = $this->get('/reports/paymentHistory');
 
         $response->assertSuccessful();
         $response->assertViewIs('reports.payment_history_index');
@@ -90,7 +106,15 @@ class ReportsControllerTest extends AbstractTestCase
             'payment_date' => now()->subDays(5),
         ]);
 
-        $response = $this->post(route('reports.paymentHistory'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_submit": true,
+         *     "from_date": 1,
+         *     "to_date": 1
+         * }
+         */
+        $response = $this->post('/reports/paymentHistory', [
             'btn_submit' => true,
             'from_date'  => now()->subDays(30)->format('Y-m-d'),
             'to_date'    => now()->format('Y-m-d'),
@@ -118,7 +142,13 @@ class ReportsControllerTest extends AbstractTestCase
         ]);
 
         /* Act */
-        $response = $this->post(route('reports.invoiceAging'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_submit": true
+         * }
+         */
+        $response = $this->post('/reports/invoiceAging', [
             'btn_submit' => true,
         ]);
 
@@ -131,15 +161,23 @@ class ReportsControllerTest extends AbstractTestCase
     public function it_returns_invoices_per_client_report(): void
     {
         /* Arrange */
-        $client  = $this->seedModel('\Modules\Clients\Models\tmpClient');
-        $invoice = $this->seedModel('\Modules\Invoices\Models\Invoice', [
+        $client  = $this->seedModel('tmpClient');
+        $invoice = $this->seedModel('Invoice', [
             'client_id'    => $client->id,
             'invoice_date' => now()->subDays(3),
             'total'        => 300,
         ]);
 
         /* Act */
-        $response = $this->post(route('reports.invoicesPerClient'), [
+        /**
+         * Payload:
+         * {
+         *     "from_date": 1,
+         *     "to_date": 1,
+         *     "btn_submit": true
+         * }
+         */
+        $response = $this->post('/reports/invoicesPerClient', [
             'from_date'  => now()->subMonth()->format('Y-m-d'),
             'to_date'    => now()->format('Y-m-d'),
             'btn_submit' => true,
@@ -159,7 +197,18 @@ class ReportsControllerTest extends AbstractTestCase
             'invoice_status_id'    => 4,
         ]);
 
-        $response = $this->post(route('reports.salesByYear'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_submit": true,
+         *     "from_date": 1,
+         *     "to_date": 1,
+         *     "minQuantity": 0,
+         *     "maxQuantity": 1000,
+         *     "checkboxTax": true
+         * }
+         */
+        $response = $this->post('/reports/salesByYear', [
             'btn_submit'  => true,
             'from_date'   => now()->subYear()->format('Y-m-d'),
             'to_date'     => now()->format('Y-m-d'),
@@ -177,7 +226,17 @@ class ReportsControllerTest extends AbstractTestCase
     #[Test]
     public function it_filters_sales_report_by_quantity_range(): void
     {
-        $response = $this->post(route('reports.salesByYear'), [
+        /**
+         * Payload:
+         * {
+         *     "btn_submit": true,
+         *     "from_date": 1,
+         *     "to_date": 1,
+         *     "minQuantity": 10,
+         *     "maxQuantity": 100
+         * }
+         */
+        $response = $this->post('/reports/salesByYear', [
             'btn_submit'  => true,
             'from_date'   => now()->subYear()->format('Y-m-d'),
             'to_date'     => now()->format('Y-m-d'),
