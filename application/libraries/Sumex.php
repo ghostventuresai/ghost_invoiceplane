@@ -263,6 +263,7 @@ class Sumex
         set_language($this->invoice->client_language);
 
         // Security: Always validate the invoice template to prevent path traversal attacks
+        // Load template helper for validate_template_name() and select_pdf_invoice_template()
         $CI->load->helper('template');
         if ( ! $invoice_template) {
             $invoice_template = select_pdf_invoice_template($this->invoice);
