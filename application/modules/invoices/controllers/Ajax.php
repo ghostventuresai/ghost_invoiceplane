@@ -118,17 +118,14 @@ class Ajax extends Admin_Controller
 
             // Validate invoice_number: only allow safe characters (alphanumeric, dash, underscore, slash, period, space).
             // If invalid characters are present, return a clear validation error instead of silently modifying input.
-            if ($invoice_number !== null && $invoice_number !== '') {
-                if ( ! preg_match('/^[a-zA-Z0-9\-_\/\.\s]+$/', $invoice_number)) {
-                    $response = [
-                        'success'           => 0,
-                        'validation_errors' => [
-                            'invoice_number' => trans('invoice_number') . ' ' . trans('contains_invalid_characters'),
-                        ],
-                    ];
-
-                    exit(json_encode($response));
-                }
+            if ($invoice_number !== null && $invoice_number !== '' && ! preg_match('/^[a-zA-Z0-9\-_\/\.\s]+$/', $invoice_number)) {
+                $response = [
+                    'success'           => 0,
+                    'validation_errors' => [
+                        'invoice_number' => trans('invoice_number') . ' ' . trans('contains_invalid_characters'),
+                    ],
+                ];
+                exit(json_encode($response));
             }
 
             if (empty($invoice_number) && $invoice_status_id != 1) {
@@ -464,6 +461,38 @@ class Ajax extends Admin_Controller
         ];
 
         $this->layout->load_view('invoices/modal_create_invoice', $data);
+    }
+
+    public function save_payment_method_options_rate()
+    {
+        $this->load->model('payment_methods/Mdl_payment_methods');
+
+        $invoiceId = $this->input->post('invoice_id');
+        $key = $this->input->post('key');
+        $success = 1;
+
+        if ($invoiceId && isset($this->Mdl_payment_methods->types()[$key])) {
+            $type = $this->Mdl_payment_methods->types()[$key];
+
+            if (isset($type['class'])) {
+
+                foreach ($type['class']->getInvoiceOptions() as $fKey => $value) {
+                    if ($this->input->post($fKey)) {
+                        $this->mdl_settings->save('payment_method_' . $key . '_' . $invoiceId . '_' . $fKey, $this->input->post($fKey));
+                    }
+                }
+            } else {
+                $success = 0;
+            }
+        } else {
+            $success = 0;
+        }
+
+        $response = [
+            'success' => $success,
+        ];
+
+        echo json_encode($response);
     }
 
     public function create()

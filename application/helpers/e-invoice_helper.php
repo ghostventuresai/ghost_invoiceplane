@@ -64,7 +64,7 @@ function include_rdf(string $embedXml, string $urn = 'factur-x'): string
 function is_valid_xml_config_id(string $xml_id): bool
 {
     // Prevent path traversal attacks
-    if (empty($xml_id)
+    if ($xml_id === '' || $xml_id === '0'
         || str_contains($xml_id, '..')
         || str_contains($xml_id, '/')
         || str_contains($xml_id, '\\')
@@ -102,18 +102,6 @@ function get_xml_template_files(): array
 
     foreach ($xml_config_files as $key => $xml_config_file) {
         $xml_config_files[$key] = str_replace('.php', '', $xml_config_file);
-
-        // Security: Validate XML config ID before including
-        if ( ! is_valid_xml_config_id($xml_config_files[$key])) {
-            log_message('error', trans('log_invalid_xml_config_id') . ': ' . $xml_config_files[$key]);
-            continue;
-        }
-
-        // Security: Validate XML config ID before including
-        if ( ! is_valid_xml_config_id($xml_config_files[$key])) {
-            log_message('error', trans('log_invalid_xml_config_id') . ': ' . $xml_config_files[$key]);
-            continue;
-        }
 
         // Security: Validate XML config ID before including
         if ( ! is_valid_xml_config_id($xml_config_files[$key])) {
