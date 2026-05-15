@@ -41,7 +41,13 @@ class Paypal extends Base_Controller
         // Check if the invoice exists and is billable
         $this->load->model('invoices/mdl_invoices');
 
-        $invoice = $this->mdl_invoices->where('ip_invoices.invoice_url_key', $invoice_url_key)->get()->row();
+        $invoice = $this->mdl_invoices->guest_visible()->where('ip_invoices.invoice_url_key', $invoice_url_key)->get()->row();
+
+        // Security: Verify the invoice exists and is guest-visible
+        if ( ! $invoice) {
+            log_message('error', __CLASS__ . '::' . __FUNCTION__ . ' - Attempted order creation for non-public or non-existent invoice with key: ' . sanitize_for_logging($invoice_url_key));
+            show_404();
+        }
 
         // Check if the invoice is payable
         if ($invoice->invoice_balance <= 0) {
@@ -147,6 +153,13 @@ class Paypal extends Base_Controller
                     throw new Exception('Missing required PayPal data');
                 }
 
+                // Security: Validate that the invoice is guest-visible before processing payment
+                $verified_invoice = $this->mdl_invoices->guest_visible()->where('ip_invoices.invoice_id', $invoice_id)->get()->row();
+                if ( ! $verified_invoice) {
+                    log_message('error', __CLASS__ . '::' . __FUNCTION__ . ' - Attempted payment capture for non-public invoice: ' . sanitize_for_logging($invoice_id));
+                    throw new Exception('Invoice not found or not accessible');
+                }
+
                 $capture_id = (string) $capture_id; // Ensure string type
 
                 // Validate and sanitize the capture_id
@@ -168,14 +181,27 @@ class Paypal extends Base_Controller
                     // Duplicate payment attempt detected
                     log_message('warning', __CLASS__ . '::' . __FUNCTION__ . ' - Duplicate payment attempt blocked. PayPal capture ID: ' . sanitize_for_logging($capture_id) . ' already exists as payment_id: ' . sanitize_for_logging($existing_payment->payment_id));
 
-                    $invoice = $this->mdl_invoices->where('ip_invoices.invoice_id', $invoice_id)->get()->row();
-                    $this->session->set_flashdata('alert_info', trans('online_payment_already_processed'));
-                    $this->session->keep_flashdata('alert_info');
+                    $invoice = $this->mdl_invoices->guest_visible()->where('ip_invoices.invoice_id', $invoice_id)->get()->row();
+                    
+                    // Security: Verify the invoice exists and is guest-visible
+                    if ( ! $invoice) {
+                        log_message('error', __CLASS__ . '::' . __FUNCTION__ . ' - Invoice no longer guest-visible during duplicate payment check: ' . sanitize_for_logging($invoice_id));
+                        $this->session->set_flashdata('alert_error', trans('invoice_not_found'));
+                        $this->session->keep_flashdata('alert_error');
+                    } else {
+                        $this->session->set_flashdata('alert_info', trans('online_payment_already_processed'));
+                        $this->session->keep_flashdata('alert_info');
+                    }
                 } else {
                     // Check if invoice is already fully paid
-                    $invoice = $this->mdl_invoices->where('ip_invoices.invoice_id', $invoice_id)->get()->row();
+                    $invoice = $this->mdl_invoices->guest_visible()->where('ip_invoices.invoice_id', $invoice_id)->get()->row();
 
-                    if ($invoice->invoice_balance <= 0) {
+                    // Security: Verify the invoice exists and is guest-visible
+                    if ( ! $invoice) {
+                        log_message('error', __CLASS__ . '::' . __FUNCTION__ . ' - Invoice no longer guest-visible during payment capture: ' . sanitize_for_logging($invoice_id));
+                        $this->session->set_flashdata('alert_error', trans('invoice_not_found'));
+                        $this->session->keep_flashdata('alert_error');
+                    } elseif ($invoice->invoice_balance <= 0) {
                         log_message('warning', __CLASS__ . '::' . __FUNCTION__ . ' - Payment rejected. Invoice ' . sanitize_for_logging($invoice->invoice_number) . ' already fully paid. Balance: ' . sanitize_for_logging($invoice->invoice_balance));
                         $this->session->set_flashdata('alert_info', trans('invoice_already_paid'));
                         $this->session->keep_flashdata('alert_info');
